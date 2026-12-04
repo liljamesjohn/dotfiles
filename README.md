@@ -68,7 +68,7 @@ chezmoi cd            # open a shell in the source clone
 install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile)
 Brewfile                    packages for every machine (brew bundle)
 .chezmoiroot                chezmoi's source state lives in home/
-home/                       chezmoi source state (dot_config/fish/conf.d/*.fish → ~/.config/fish/conf.d/)
+home/                       chezmoi source state (private_dot_config/… → ~/.config/…, folders kept 0700)
 tests/check.sh              run install.sh twice and check the result
 tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a devbox
 .github/workflows/ci.yml    shellcheck; fresh macOS; Ubuntu 26.04 server + devbox
