@@ -1,0 +1,76 @@
+# dotfiles
+
+One setup for macOS and Ubuntu Linux, managed with [chezmoi](https://www.chezmoi.io/). Step one on every machine is [Homebrew](https://brew.sh/).
+
+Run it on a fresh machine or on one that's already set up: every run brings the machine to the same state.
+
+## Install
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/liljamesjohn/dotfiles/main/install.sh)"
+```
+
+Or from a clone (the clone then stays chezmoi's source, e.g. `~/workspace/dotfiles` on the Mac):
+
+```sh
+git clone git@github.com:liljamesjohn/dotfiles.git ~/workspace/dotfiles
+~/workspace/dotfiles/install.sh
+```
+
+Then open a new login shell (`exec "$SHELL" -l`).
+
+`install.sh`:
+
+1. **Ubuntu only:** installs Homebrew's requirements (`build-essential procps curl file git`) with `apt` if any are missing (asks for your sudo password).
+2. **Homebrew:** runs the [official installer](https://github.com/Homebrew/install) if `brew` isn't in its default prefix yet: `/opt/homebrew` (macOS, Apple Silicon) or `/home/linuxbrew/.linuxbrew` (Linux). With a terminal it asks for confirmation and your sudo password; without one it runs non-interactively.
+3. **chezmoi:** `brew install chezmoi` if missing.
+4. **Dotfiles:** `chezmoi init --apply --force` (from a clone, or by cloning this repo into `~/.local/share/chezmoi`); later runs from curl `chezmoi update` instead. `--force` overwrites local edits to managed files.
+
+## What it manages
+
+| File | Purpose |
+|---|---|
+| `~/.profile` | Login environment for sh/bash: loads `brew shellenv` from whichever Homebrew prefix exists; bash login shells also read `~/.bashrc`. |
+| `~/.zprofile` | zsh login shells (macOS default) read `~/.profile`. |
+| `~/.config/chezmoi/chezmoi.toml` | chezmoi's config, from `home/.chezmoi.toml.tmpl`: remembers the source clone. |
+
+Nothing else yet; the same files are used on both operating systems.
+
+## Requirements
+
+- **macOS:** Apple Silicon, macOS 15+, an admin account (Homebrew's installer needs sudo once; it also installs the Xcode Command Line Tools).
+- **Ubuntu:** a supported release (26.04 tested), x86_64 or ARM64, a non-root user with sudo, `curl` and `bash`.
+- **Unattended Linux** (no terminal and no sudo password, e.g. a devbox provisioned by Ansible): as root, install the requirements and create the prefix for the user first, then run `install.sh` as the user. That needs no sudo:
+
+  ```sh
+  apt-get install -y build-essential procps curl file git
+  install -d -o dev -g dev /home/linuxbrew /home/linuxbrew/.linuxbrew
+  runuser -u dev -- bash -c "$(curl -fsSL https://raw.githubusercontent.com/liljamesjohn/dotfiles/main/install.sh)"
+  ```
+
+## Day to day
+
+```sh
+chezmoi diff          # what would change
+chezmoi apply         # apply the source
+chezmoi update        # git pull + apply
+chezmoi edit ~/.profile
+chezmoi cd            # open a shell in the source clone
+```
+
+## Layout
+
+```
+install.sh                  entry point (Homebrew → chezmoi → apply)
+.chezmoiroot                chezmoi's source state lives in home/
+home/                       files chezmoi manages (dot_profile → ~/.profile, …)
+tests/check.sh              run install.sh twice and check the result
+tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a devbox
+.github/workflows/ci.yml    shellcheck; fresh macOS; Ubuntu 26.04 server + devbox
+```
+
+## Testing
+
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass and `chezmoi diff` to be empty, checks that bash, sh and zsh login shells find `brew`, and installs and runs a bottle (`hello`).
+
+See [AGENTS.md](AGENTS.md) for the rules for changes.

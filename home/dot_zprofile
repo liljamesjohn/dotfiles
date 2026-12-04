@@ -1,0 +1,4 @@
+# ~/.zprofile: zsh login shells share the POSIX login environment in ~/.profile.
+# Managed by chezmoi from github.com/liljamesjohn/dotfiles; edit it there.
+
+[ -f "$HOME/.profile" ] && emulate sh -c '. "$HOME/.profile"'

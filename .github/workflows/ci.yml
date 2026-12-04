@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1" # weekly: catch upstream installer changes
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: shellcheck
+        run: |
+          shellcheck install.sh tests/*.sh
+          shellcheck -s sh home/dot_profile
+
+  # Fresh macOS: the runner's preinstalled Homebrew is removed first.
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Remove preinstalled Homebrew
+        run: |
+          NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
+          sudo rm -rf /opt/homebrew /usr/local/Homebrew
+          ! command -v brew
+      - name: Install and check
+        run: env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin:/usr/sbin:/sbin CI=1 tests/check.sh
+
+  # Fresh Ubuntu 26.04 (the devbox release), as a plain server and as a devbox.
+  ubuntu:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: server
+            options: ""
+          - mode: devbox # CIS: /tmp is noexec
+            options: --tmpfs /tmp:rw,nosuid,nodev,noexec
+    container:
+      image: ubuntu:26.04
+      options: ${{ matrix.options }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install and check
+        run: tests/ubuntu-container.sh ${{ matrix.mode }}
