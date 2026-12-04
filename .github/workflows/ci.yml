@@ -19,7 +19,6 @@ jobs:
       - name: shellcheck
         run: |
           shellcheck install.sh tests/*.sh
-          shellcheck -s sh home/dot_profile
 
   # Fresh macOS: the runner's preinstalled Homebrew is removed first.
   macos:

@@ -105,7 +105,7 @@ main() {
   install_homebrew
   install_chezmoi
   apply_dotfiles
-  log "Done. Open a new login shell (or run: exec \"\$SHELL\" -l) to use Homebrew."
+  log "Done. Homebrew: $(brew_prefix)/bin/brew (shell integration is not managed here)."
 }
 
 main "$@"

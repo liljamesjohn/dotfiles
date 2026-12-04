@@ -17,7 +17,7 @@ git clone git@github.com:liljamesjohn/dotfiles.git ~/workspace/dotfiles
 ~/workspace/dotfiles/install.sh
 ```
 
-Then open a new login shell (`exec "$SHELL" -l`).
+Shell integration (putting `brew` on your `PATH`) is not managed yet; until it is, use `brew shellenv` per [Homebrew's docs](https://docs.brew.sh/Installation).
 
 `install.sh`:
 
@@ -30,11 +30,9 @@ Then open a new login shell (`exec "$SHELL" -l`).
 
 | File | Purpose |
 |---|---|
-| `~/.profile` | Login environment for sh/bash: loads `brew shellenv` from whichever Homebrew prefix exists; bash login shells also read `~/.bashrc`. |
-| `~/.zprofile` | zsh login shells (macOS default) read `~/.profile`. |
 | `~/.config/chezmoi/chezmoi.toml` | chezmoi's config, from `home/.chezmoi.toml.tmpl`: remembers the source clone. |
 
-Nothing else yet; the same files are used on both operating systems.
+Nothing else yet.
 
 ## Requirements
 
@@ -54,7 +52,6 @@ Nothing else yet; the same files are used on both operating systems.
 chezmoi diff          # what would change
 chezmoi apply         # apply the source
 chezmoi update        # git pull + apply
-chezmoi edit ~/.profile
 chezmoi cd            # open a shell in the source clone
 ```
 
@@ -63,7 +60,7 @@ chezmoi cd            # open a shell in the source clone
 ```
 install.sh                  entry point (Homebrew → chezmoi → apply)
 .chezmoiroot                chezmoi's source state lives in home/
-home/                       files chezmoi manages (dot_profile → ~/.profile, …)
+home/                       chezmoi source state (currently only its config template)
 tests/check.sh              run install.sh twice and check the result
 tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a devbox
 .github/workflows/ci.yml    shellcheck; fresh macOS; Ubuntu 26.04 server + devbox
@@ -71,6 +68,6 @@ tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a de
 
 ## Testing
 
-CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass and `chezmoi diff` to be empty, checks that bash, sh and zsh login shells find `brew`, and installs and runs a bottle (`hello`).
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass and `chezmoi diff` to be empty, and installs and runs a bottle (`hello`).
 
 See [AGENTS.md](AGENTS.md) for the rules for changes.
