@@ -4,12 +4,12 @@ Guidance for coding agents and contributors. Read [README.md](README.md) first.
 
 ## What this is
 
-Dotfiles for macOS (Apple Silicon) and Ubuntu Linux servers (the devbox boxes, from the private `liljamesjohn/devbox` repo: Ubuntu 26.04, CIS Level 1+2 hardened), managed by chezmoi. `install.sh` installs Homebrew, then chezmoi, then applies `home/`.
+Dotfiles for macOS (Apple Silicon) and Ubuntu Linux servers (the devbox boxes, from the private `liljamesjohn/devbox` repo: Ubuntu 26.04, CIS Level 1+2 hardened), managed by chezmoi. `install.sh` installs Homebrew, then chezmoi, applies `home/`, then installs the `Brewfile` (`brew bundle`).
 
 ## Rules
 
 1. **One setup for both OSes.** No per-platform files, branches or directories. OS differences are a last resort: prefer runtime detection that works on both over chezmoi templates on `.chezmoi.os`, and keep any unavoidable difference in the shared file it belongs to.
-2. **Homebrew first.** Tools come from Homebrew on both OSes, not apt or other installers. Linux system packages are limited to Homebrew's own requirements (`LINUX_PACKAGES` in `install.sh`).
+2. **Homebrew first.** Tools come from Homebrew on both OSes, through the one shared `Brewfile`, not apt or other installers. Linux system packages are limited to Homebrew's own requirements (`LINUX_PACKAGES` in `install.sh`).
 3. **Idempotent and convergent.** `install.sh` must work on a fresh machine and on one that's already set up, and any machine must end in the same state. Every step checks before acting; nothing appends to files. After a second run, `chezmoi verify` passes and `chezmoi diff` is empty (`tests/check.sh` enforces this).
 4. **Public repo: no secrets, no personal data** (tokens, keys, hostnames, email addresses).
 5. **Respect the devbox hardening** (`~/workspace/devbox`, `docs/cis.md`):
@@ -18,7 +18,7 @@ Dotfiles for macOS (Apple Silicon) and Ubuntu Linux servers (the devbox boxes, f
    - umask is 027.
    - Egress is limited to ports 53/80/443/22/123.
 6. **bash 3.2.** `install.sh` must work with macOS's bash 3.2: no associative arrays, `mapfile` or `${var,,}`.
-7. **Scope is set by the owner, not inferred.** Currently: install Homebrew (plus the chezmoi setup). No shell configuration, packages, prompts or OS settings: don't assume a shell or tool choice. Ask before adding anything.
+7. **Scope is set by the owner, not inferred.** Every machine is treated as fresh, with new tooling: don't carry over or assume tools from an existing machine. Currently: Homebrew, the chezmoi setup, and the `Brewfile` (fish and starship, installed only). No shell or prompt configuration, other packages or OS settings: don't assume a shell or tool choice. Ask before adding anything.
 
 ## Checks
 

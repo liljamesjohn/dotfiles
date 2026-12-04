@@ -29,6 +29,11 @@ chezmoi verify
 test -z "$(chezmoi diff)"
 test "$(chezmoi source-path)" = "${repo}/home"
 
+# Everything in the Brewfile is installed and runs.
+brew bundle check --verbose --file="${repo}/Brewfile"
+fish --version
+starship --version
+
 # Homebrew actually works: install and run a bottle.
 brew install --quiet hello
 hello

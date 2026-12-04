@@ -25,6 +25,11 @@ Shell integration (putting `brew` on your `PATH`) is not managed yet; until it i
 2. **Homebrew:** runs the [official installer](https://github.com/Homebrew/install) if `brew` isn't in its default prefix yet: `/opt/homebrew` (macOS, Apple Silicon) or `/home/linuxbrew/.linuxbrew` (Linux). With a terminal it asks for confirmation and your sudo password; without one it runs non-interactively.
 3. **chezmoi:** `brew install chezmoi` if missing.
 4. **Dotfiles:** `chezmoi init --apply --force` (from a clone, or by cloning this repo into `~/.local/share/chezmoi`); later runs from curl `chezmoi update` instead. `--force` overwrites local edits to managed files.
+5. **Packages:** `brew bundle install` with the repo's [`Brewfile`](Brewfile), which installs what's missing and upgrades what's outdated.
+
+## What it installs
+
+The [`Brewfile`](Brewfile): `fish` and `starship`. They are installed only; nothing configures or enables them yet (your login shell and prompt don't change).
 
 ## What it manages
 
@@ -58,7 +63,8 @@ chezmoi cd            # open a shell in the source clone
 ## Layout
 
 ```
-install.sh                  entry point (Homebrew → chezmoi → apply)
+install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile)
+Brewfile                    packages for every machine (brew bundle)
 .chezmoiroot                chezmoi's source state lives in home/
 home/                       chezmoi source state (currently only its config template)
 tests/check.sh              run install.sh twice and check the result
@@ -68,6 +74,6 @@ tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a de
 
 ## Testing
 
-CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass and `chezmoi diff` to be empty, and installs and runs a bottle (`hello`).
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, runs fish and starship, and installs and runs a bottle (`hello`).
 
 See [AGENTS.md](AGENTS.md) for the rules for changes.

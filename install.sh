@@ -4,6 +4,7 @@
 #   1. Homebrew   (official installer; skipped when already installed)
 #   2. chezmoi    (from Homebrew)
 #   3. dotfiles   (chezmoi init/update + apply)
+#   4. Brewfile   (brew bundle: installs and upgrades the packages in the repo's Brewfile)
 #
 # Safe to re-run: every step converges, so any machine ends in the same state.
 #
@@ -100,11 +101,22 @@ apply_dotfiles() {
   fi
 }
 
+# The Brewfile sits at the root of the repo chezmoi now uses (one level above
+# .chezmoiroot's home/), whichever way the repo got here.
+install_brewfile() {
+  local brewfile
+  brewfile="$(dirname "$(chezmoi source-path)")/Brewfile"
+  [[ -f "${brewfile}" ]] || die "Brewfile not found: ${brewfile}"
+  log "Installing packages from ${brewfile}"
+  brew bundle install --file="${brewfile}"
+}
+
 main() {
   install_linux_packages
   install_homebrew
   install_chezmoi
   apply_dotfiles
+  install_brewfile
   log "Done. Homebrew: $(brew_prefix)/bin/brew (shell integration is not managed here)."
 }
 
