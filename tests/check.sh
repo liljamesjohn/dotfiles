@@ -15,6 +15,13 @@ echo "::group::install.sh (second run)"
 echo "::endgroup::"
 
 echo "::group::checks"
+# This process started without Homebrew on PATH: load it the way login shells do.
+set +u
+# shellcheck source=/dev/null
+. "${HOME}/.profile"
+set -u
+command -v brew chezmoi
+
 # Every managed file matches the source; nothing left to apply.
 chezmoi verify
 test -z "$(chezmoi diff)"
