@@ -117,7 +117,7 @@ main() {
   install_chezmoi
   apply_dotfiles
   install_brewfile
-  log "Done. Homebrew: $(brew_prefix)/bin/brew (shell integration is not managed here)."
+  log "Done."
 }
 
 main "$@"

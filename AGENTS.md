@@ -18,7 +18,7 @@ Dotfiles for macOS (Apple Silicon) and Ubuntu Linux servers (the devbox boxes, f
    - umask is 027.
    - Egress is limited to ports 53/80/443/22/123.
 6. **bash 3.2.** `install.sh` must work with macOS's bash 3.2: no associative arrays, `mapfile` or `${var,,}`.
-7. **Scope is set by the owner, not inferred.** Every machine is treated as fresh, with new tooling: don't carry over or assume tools from an existing machine. Currently: Homebrew, the chezmoi setup, and the `Brewfile` (fish and starship, installed only). No shell or prompt configuration, other packages or OS settings: don't assume a shell or tool choice. Ask before adding anything.
+7. **Scope is set by the owner, not inferred.** Every machine is treated as fresh, with new tooling: don't carry over or assume tools from an existing machine. Currently: Homebrew, the chezmoi setup, the `Brewfile` (fish and starship), and two fish `conf.d` files: Homebrew on `PATH` and Starship with its default look (no `starship.toml`: no customisation unless the owner asks). Not managed: `config.fish`, the login shell, fonts, other packages, OS settings. Don't assume a shell or tool choice. Ask before adding anything.
 
 ## Checks
 

@@ -34,6 +34,25 @@ brew bundle check --verbose --file="${repo}/Brewfile"
 fish --version
 starship --version
 
+# fish, started with no Homebrew on PATH, finds it and starship by itself, and an
+# interactive fish draws the starship prompt.
+fish_bin="$(brew --prefix)/bin/fish"
+# shellcheck disable=SC2016 # fish code, expanded by fish
+env -i HOME="${HOME}" USER="${USER:-$(id -un)}" TERM=xterm PATH=/usr/bin:/bin "${fish_bin}" -i -c '
+  test (command -v brew) = $HOMEBREW_PREFIX/bin/brew; or exit 1
+  command -q starship; or exit 1
+  set -q STARSHIP_SHELL; or exit 1
+  fish_prompt | string length -q; or exit 1
+  echo "ok: interactive fish has brew and the starship prompt"
+'
+# Non-interactive fish gets Homebrew but doesn't start starship.
+# shellcheck disable=SC2016 # fish code, expanded by fish
+env -i HOME="${HOME}" PATH=/usr/bin:/bin "${fish_bin}" -c '
+  command -q brew; or exit 1
+  not set -q STARSHIP_SHELL; or exit 1
+  echo "ok: non-interactive fish has brew, no prompt"
+'
+
 # Homebrew actually works: install and run a bottle.
 brew install --quiet hello
 hello

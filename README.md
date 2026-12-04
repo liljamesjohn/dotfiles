@@ -17,7 +17,7 @@ git clone git@github.com:liljamesjohn/dotfiles.git ~/workspace/dotfiles
 ~/workspace/dotfiles/install.sh
 ```
 
-Shell integration (putting `brew` on your `PATH`) is not managed yet; until it is, use `brew shellenv` per [Homebrew's docs](https://docs.brew.sh/Installation).
+Your login shell is not changed: type `fish` to use fish with Homebrew and the Starship prompt.
 
 `install.sh`:
 
@@ -29,15 +29,17 @@ Shell integration (putting `brew` on your `PATH`) is not managed yet; until it i
 
 ## What it installs
 
-The [`Brewfile`](Brewfile): `fish` and `starship`. They are installed only; nothing configures or enables them yet (your login shell and prompt don't change).
+The [`Brewfile`](Brewfile): `fish` and `starship`.
 
 ## What it manages
 
 | File | Purpose |
 |---|---|
+| `~/.config/fish/conf.d/homebrew.fish` | fish: puts Homebrew on `PATH` (`brew shellenv fish`) from whichever Homebrew prefix exists. |
+| `~/.config/fish/conf.d/starship.fish` | fish: starts the Starship prompt in interactive shells. Starship's default look: there is no `starship.toml`. |
 | `~/.config/chezmoi/chezmoi.toml` | chezmoi's config, from `home/.chezmoi.toml.tmpl`: remembers the source clone. |
 
-Nothing else yet.
+Nothing else yet: fish's own `config.fish` is not managed, and the default shell is not changed. Starship's default look uses [Nerd Font](https://www.nerdfonts.com/) icons; without one, some icons show as boxes (fonts are not handled yet).
 
 ## Requirements
 
@@ -66,7 +68,7 @@ chezmoi cd            # open a shell in the source clone
 install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile)
 Brewfile                    packages for every machine (brew bundle)
 .chezmoiroot                chezmoi's source state lives in home/
-home/                       chezmoi source state (currently only its config template)
+home/                       chezmoi source state (dot_config/fish/conf.d/*.fish → ~/.config/fish/conf.d/)
 tests/check.sh              run install.sh twice and check the result
 tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a devbox
 .github/workflows/ci.yml    shellcheck; fresh macOS; Ubuntu 26.04 server + devbox
@@ -74,6 +76,6 @@ tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a de
 
 ## Testing
 
-CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, runs fish and starship, and installs and runs a bottle (`hello`).
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks that fish finds Homebrew on its own and that interactive fish draws the Starship prompt, and installs and runs a bottle (`hello`).
 
 See [AGENTS.md](AGENTS.md) for the rules for changes.
