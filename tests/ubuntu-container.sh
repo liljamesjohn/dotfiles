@@ -7,7 +7,8 @@
 #   devbox  like ~/workspace/devbox: sudo needs a password the test never gives, umask
 #           027, /tmp noexec (from the container options). Provisioning (as root) creates
 #           the Homebrew prefix for the user and installs the requirements, so install.sh
-#           must never need sudo.
+#           must never need sudo. It also makes fish the login shell (Homebrew's fish,
+#           installed later by install.sh), so install.sh finds nothing to change.
 set -euo pipefail
 
 mode="${1:?usage: $0 server|devbox}"
@@ -29,6 +30,8 @@ case "${mode}" in
     echo "${user} ALL=(ALL:ALL) ALL" >/etc/sudoers.d/90-${user}
     apt-get install -y -qq build-essential procps file >/dev/null
     install -d -o "${user}" -g "${user}" -m 0755 /home/linuxbrew /home/linuxbrew/.linuxbrew
+    echo /home/linuxbrew/.linuxbrew/bin/fish >>/etc/shells
+    usermod --shell /home/linuxbrew/.linuxbrew/bin/fish "${user}"
     if findmnt -no OPTIONS /tmp | grep -qw noexec; then echo "/tmp is noexec"; else
       echo "expected /tmp to be mounted noexec" >&2; exit 1; fi
     ;;

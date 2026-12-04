@@ -17,7 +17,7 @@ git clone git@github.com:liljamesjohn/dotfiles.git ~/workspace/dotfiles
 ~/workspace/dotfiles/install.sh
 ```
 
-Your login shell is not changed: type `fish` to use fish with Homebrew and the Starship prompt.
+fish becomes your login shell, so open a new terminal (or log in again) to start using it.
 
 `install.sh`:
 
@@ -26,6 +26,7 @@ Your login shell is not changed: type `fish` to use fish with Homebrew and the S
 3. **chezmoi:** `brew install chezmoi` if missing.
 4. **Dotfiles:** `chezmoi init --apply --force` (from a clone, or by cloning this repo into `~/.local/share/chezmoi`); later runs from curl `chezmoi update` instead. `--force` overwrites local edits to managed files.
 5. **Packages:** `brew bundle install` with the repo's [`Brewfile`](Brewfile), which installs what's missing and upgrades what's outdated.
+6. **Login shell:** makes Homebrew's fish your login shell. It first checks that fish runs, then adds it to `/etc/shells` and runs `chsh` (with sudo) only if needed. Undo with `chsh -s /bin/zsh` (macOS) or `chsh -s /bin/bash` (Ubuntu); a later `install.sh` run sets fish again.
 
 ## What it installs
 
@@ -39,17 +40,19 @@ The [`Brewfile`](Brewfile): `fish` and `starship`.
 | `~/.config/fish/conf.d/starship.fish` | fish: starts the Starship prompt in interactive shells. Starship's default look: there is no `starship.toml`. |
 | `~/.config/chezmoi/chezmoi.toml` | chezmoi's config, from `home/.chezmoi.toml.tmpl`: remembers the source clone. |
 
-Nothing else yet: fish's own `config.fish` is not managed, and the default shell is not changed. Starship's default look uses [Nerd Font](https://www.nerdfonts.com/) icons; without one, some icons show as boxes (fonts are not handled yet).
+Nothing else yet: fish's own `config.fish` is not managed. Starship's default look uses [Nerd Font](https://www.nerdfonts.com/) icons; without one, some icons show as boxes (fonts are not handled yet).
 
 ## Requirements
 
 - **macOS:** Apple Silicon, macOS 15+, an admin account (Homebrew's installer needs sudo once; it also installs the Xcode Command Line Tools).
 - **Ubuntu:** a supported release (26.04 tested), x86_64 or ARM64, a non-root user with sudo, `curl` and `bash`.
-- **Unattended Linux** (no terminal and no sudo password, e.g. a devbox provisioned by Ansible): as root, install the requirements and create the prefix for the user first, then run `install.sh` as the user. That needs no sudo:
+- **Unattended Linux** (no terminal and no sudo password, e.g. a devbox provisioned by Ansible): as root, install the requirements, create the prefix for the user and set the login shell first, then run `install.sh` as the user. That needs no sudo:
 
   ```sh
   apt-get install -y build-essential procps curl file git
   install -d -o dev -g dev /home/linuxbrew /home/linuxbrew/.linuxbrew
+  grep -qxF /home/linuxbrew/.linuxbrew/bin/fish /etc/shells || echo /home/linuxbrew/.linuxbrew/bin/fish >>/etc/shells
+  usermod --shell /home/linuxbrew/.linuxbrew/bin/fish dev
   runuser -u dev -- bash -c "$(curl -fsSL https://raw.githubusercontent.com/liljamesjohn/dotfiles/main/install.sh)"
   ```
 
@@ -65,7 +68,7 @@ chezmoi cd            # open a shell in the source clone
 ## Layout
 
 ```
-install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile)
+install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile → login shell)
 Brewfile                    packages for every machine (brew bundle)
 .chezmoiroot                chezmoi's source state lives in home/
 home/                       chezmoi source state (private_dot_config/… → ~/.config/…, folders kept 0700)
@@ -76,6 +79,6 @@ tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a de
 
 ## Testing
 
-CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks that fish finds Homebrew on its own and that interactive fish draws the Starship prompt, and installs and runs a bottle (`hello`).
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks that fish is the login shell, finds Homebrew on its own and draws the Starship prompt when interactive, and installs and runs a bottle (`hello`).
 
 See [AGENTS.md](AGENTS.md) for the rules for changes.

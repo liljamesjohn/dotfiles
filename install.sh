@@ -5,6 +5,7 @@
 #   2. chezmoi    (from Homebrew)
 #   3. dotfiles   (chezmoi init/update + apply)
 #   4. Brewfile   (brew bundle: installs and upgrades the packages in the repo's Brewfile)
+#   5. fish       (login shell; sudo only when /etc/shells or the login shell must change)
 #
 # Safe to re-run: every step converges, so any machine ends in the same state.
 #
@@ -111,12 +112,45 @@ install_brewfile() {
   brew bundle install --file="${brewfile}"
 }
 
+current_login_shell() {
+  local user
+  user="$(id -un)"
+  case "$(uname -s)" in
+    Darwin) dscl . -read "/Users/${user}" UserShell | sed 's/^UserShell: //' ;;
+    *) getent passwd "${user}" | cut -d: -f7 ;;
+  esac
+}
+
+set_login_shell() {
+  local fish
+  fish="$(brew --prefix)/bin/fish"
+  # Never make a shell that doesn't start the login shell.
+  "${fish}" --no-config -c true || die "${fish} doesn't run; login shell left unchanged"
+
+  if ! grep -qxF "${fish}" /etc/shells; then
+    log "Adding ${fish} to /etc/shells"
+    # Start on a new line if the file doesn't end with one.
+    if [[ -n "$(tail -c 1 /etc/shells)" ]]; then echo | as_root tee -a /etc/shells >/dev/null; fi
+    echo "${fish}" | as_root tee -a /etc/shells >/dev/null
+  fi
+
+  if [[ "$(current_login_shell)" == "${fish}" ]]; then
+    log "Login shell is already fish"
+  else
+    log "Setting login shell to ${fish}"
+    as_root chsh -s "${fish}" "$(id -un)"
+    [[ "$(current_login_shell)" == "${fish}" ]] || die "login shell is still $(current_login_shell)"
+    log "New terminals and logins now start fish"
+  fi
+}
+
 main() {
   install_linux_packages
   install_homebrew
   install_chezmoi
   apply_dotfiles
   install_brewfile
+  set_login_shell
   log "Done."
 }
 

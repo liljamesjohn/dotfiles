@@ -45,6 +45,16 @@ env -i HOME="${HOME}" USER="${USER:-$(id -un)}" TERM=xterm PATH=/usr/bin:/bin "$
   fish_prompt | string length -q; or exit 1
   echo "ok: interactive fish has brew and the starship prompt"
 '
+# fish is the login shell, listed in /etc/shells, and a login fish has Homebrew.
+case "$(uname -s)" in
+  Darwin) login_shell="$(dscl . -read "/Users/$(id -un)" UserShell | sed 's/^UserShell: //')" ;;
+  *) login_shell="$(getent passwd "$(id -un)" | cut -d: -f7)" ;;
+esac
+test "${login_shell}" = "${fish_bin}"
+grep -qxF "${fish_bin}" /etc/shells
+env -i HOME="${HOME}" PATH=/usr/bin:/bin "${login_shell}" -l -c 'status is-login; and command -q brew; and command -q starship' 
+echo "ok: login shell is ${login_shell}"
+
 # Non-interactive fish gets Homebrew but doesn't start starship.
 # shellcheck disable=SC2016 # fish code, expanded by fish
 env -i HOME="${HOME}" PATH=/usr/bin:/bin "${fish_bin}" -c '
