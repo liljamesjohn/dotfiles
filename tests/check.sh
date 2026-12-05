@@ -34,6 +34,16 @@ brew bundle check --verbose --file="${repo}/Brewfile"
 fish --version
 starship --version
 
+# Ghostty: macOS only.
+if [[ "$(uname -s)" == Darwin ]]; then
+  brew list --cask ghostty >/dev/null
+  test -d /Applications/Ghostty.app
+  echo "ok: Ghostty installed"
+else
+  if brew list --cask ghostty >/dev/null 2>&1; then echo "Ghostty installed on $(uname -s)" >&2; exit 1; fi
+  echo "ok: Ghostty not installed (not macOS)"
+fi
+
 # fish, started with no Homebrew on PATH, finds it and starship by itself, and an
 # interactive fish draws the starship prompt.
 fish_bin="$(brew --prefix)/bin/fish"

@@ -3,3 +3,6 @@
 
 brew "fish"
 brew "starship"
+
+# macOS only: the terminal app (servers are reached over SSH from it). Default config.
+cask "ghostty" if OS.mac?

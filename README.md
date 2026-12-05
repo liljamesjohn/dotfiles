@@ -30,7 +30,7 @@ fish becomes your login shell, so open a new terminal (or log in again) to start
 
 ## What it installs
 
-The [`Brewfile`](Brewfile): `fish` and `starship`.
+The [`Brewfile`](Brewfile): `fish` and `starship`; on macOS also the [Ghostty](https://ghostty.org/) terminal (`cask "ghostty" if OS.mac?`), with its default config (none is managed here). Ghostty's default font has Nerd Font icons built in, so Starship's default icons display correctly.
 
 ## What it manages
 
