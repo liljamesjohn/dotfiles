@@ -5,7 +5,13 @@ theme = GitHub Light Default
 confirm-close-surface = false
 shell-integration-features = no-cursor,no-sudo,no-title
 
+# OpenMono Nerd (from .chezmoiexternal.toml): one cell per character, Nerd Font icons,
+# ligatures on by default. Cell adjustments give line height 1.6 (font: 1.25) and
+# +0.25pt letter spacing (cell: 7.8pt at 13pt).
+font-family = "OpenMono Nerd"
 font-size = 13
+adjust-cell-height = 28%
+adjust-cell-width = 3.2%
 cursor-style = block
 cursor-style-blink = false
 mouse-hide-while-typing = true

@@ -9,7 +9,7 @@ Dotfiles for macOS (Apple Silicon) and Ubuntu Linux servers (the devbox boxes, f
 ## Rules
 
 1. **One setup for both OSes.** No per-platform files, branches or directories. OS differences are a last resort: prefer runtime detection that works on both over chezmoi templates on `.chezmoi.os`, and keep any unavoidable difference in the shared file it belongs to.
-2. **Homebrew first.** Tools come from Homebrew on both OSes, through the one shared `Brewfile`, not apt or other installers. Linux system packages are limited to Homebrew's own requirements (`LINUX_PACKAGES` in `install.sh`).
+2. **Homebrew first.** Tools come from Homebrew on both OSes, through the one shared `Brewfile`, not apt or other installers. Linux system packages are limited to Homebrew's own requirements (`LINUX_PACKAGES` in `install.sh`). One approved exception: the OpenMono fonts have no Homebrew cask yet, so `home/.chezmoiexternal.toml` downloads the pinned release (with its SHA-256); move them to the Brewfile when a cask exists (anomalyco/openmono#12).
 3. **Idempotent and convergent.** `install.sh` must work on a fresh machine and on one that's already set up, and any machine must end in the same state. Every step checks before acting; nothing appends to files. After a second run, `chezmoi verify` passes and `chezmoi diff` is empty (`tests/check.sh` enforces this).
 4. **Public repo: no secrets, no personal data** (tokens, keys, hostnames, email addresses).
 5. **Respect the devbox hardening** (`~/workspace/devbox`, `docs/cis.md`):
@@ -18,8 +18,9 @@ Dotfiles for macOS (Apple Silicon) and Ubuntu Linux servers (the devbox boxes, f
    - `/tmp` is `noexec`, so don't run anything from `/tmp`.
    - umask is 027.
    - Egress is limited to ports 53/80/443/22/123.
-6. **bash 3.2.** `install.sh` must work with macOS's bash 3.2: no associative arrays, `mapfile` or `${var,,}`.
-7. **Scope is set by the owner, not inferred.** Every machine is treated as fresh, with new tooling: don't carry over or assume tools from an existing machine. Currently: Homebrew, the chezmoi setup, the `Brewfile` (fish and starship; Ghostty on macOS only), Ghostty's config (macOS only, via `home/.chezmoiignore`; only the settings the owner listed), and two fish `conf.d` files: Homebrew on `PATH` and Starship with its default look (no `starship.toml`: no customisation unless the owner asks). fish is the login shell on macOS and Ubuntu (set by `install.sh`). Not managed: `config.fish`, fonts, other packages, OS settings. Don't assume a shell or tool choice. Ask before adding anything.
+6. **Keep private folders private.** chezmoi sets the mode of every folder in `home/`, including parents of externals: name folders that are private on a fresh machine with `private_` (`~/.config`, `~/Library`, `~/Library/Fonts`), and check `chezmoi diff` for mode changes.
+7. **bash 3.2.** `install.sh` must work with macOS's bash 3.2: no associative arrays, `mapfile` or `${var,,}`.
+8. **Scope is set by the owner, not inferred.** Every machine is treated as fresh, with new tooling: don't carry over or assume tools from an existing machine. Currently: Homebrew, the chezmoi setup, the `Brewfile` (fish and starship; Ghostty on macOS only), Ghostty's config (macOS only, via `home/.chezmoiignore`; only the settings the owner listed), the OpenMono fonts (macOS only, all three families), and two fish `conf.d` files: Homebrew on `PATH` and Starship with its default look (no `starship.toml`: no customisation unless the owner asks). fish is the login shell on macOS and Ubuntu (set by `install.sh`). Not managed: `config.fish`, other fonts, other packages, OS settings. Don't assume a shell or tool choice. Ask before adding anything.
 
 ## Checks
 

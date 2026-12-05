@@ -1,4 +1,5 @@
-{{- /* Ghostty is installed on macOS only (Brewfile), so its config is too. */ -}}
+{{- /* macOS only: Ghostty (installed on macOS only, see Brewfile), its config, and fonts. */ -}}
 {{ if ne .chezmoi.os "darwin" }}
 .config/ghostty
+Library
 {{ end }}

@@ -38,7 +38,8 @@ The [`Brewfile`](Brewfile): `fish` and `starship`; on macOS also the [Ghostty](h
 |---|---|
 | `~/.config/fish/conf.d/homebrew.fish` | fish: puts Homebrew on `PATH` (`brew shellenv fish`) from whichever Homebrew prefix exists. |
 | `~/.config/fish/conf.d/starship.fish` | fish: starts the Starship prompt in interactive shells. Starship's default look: there is no `starship.toml`. |
-| `~/.config/ghostty/config.ghostty` | macOS only (`home/.chezmoiignore`): Ghostty's settings: GitHub Light Default theme, no confirmation when closing, shell integration without the prompt cursor, sudo wrapper or title; font size 13, a steady block cursor, mouse hidden while typing, copy on select, no scrollbar. Everything else is Ghostty's default. |
+| `~/.config/ghostty/config.ghostty` | macOS only (`home/.chezmoiignore`): Ghostty's settings: GitHub Light Default theme, OpenMono Nerd at 13pt with line height 1.6 and +0.25pt letter spacing, no confirmation when closing, shell integration without the prompt cursor, sudo wrapper or title; a steady block cursor, mouse hidden while typing, copy on select, no scrollbar. Everything else is Ghostty's default. |
+| `~/Library/Fonts/OpenMono/` | macOS only: the [OpenMono](https://openmono.com) fonts, all three families (OpenMono, OpenMono Kinky, OpenMono Nerd; 184 `.ttf` files). There is no Homebrew cask yet, so chezmoi downloads the pinned release and checks its SHA-256 (`home/.chezmoiexternal.toml`); the download is cached. `~/Library` and `~/Library/Fonts` stay private (0700). |
 | `~/.config/chezmoi/chezmoi.toml` | chezmoi's config, from `home/.chezmoi.toml.tmpl`: remembers the source clone. |
 
 Nothing else yet: fish's own `config.fish` is not managed. Starship's default look uses [Nerd Font](https://www.nerdfonts.com/) icons; without one, some icons show as boxes (fonts are not handled yet).
@@ -72,7 +73,8 @@ chezmoi cd            # open a shell in the source clone
 install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile → login shell)
 Brewfile                    packages for every machine (brew bundle)
 .chezmoiroot                chezmoi's source state lives in home/
-home/                       chezmoi source state (private_dot_config/… → ~/.config/…, folders kept 0700)
+home/                       chezmoi source state (private_dot_config/… → ~/.config/…, folders kept 0700;
+                            .chezmoiexternal.toml: downloads; .chezmoiignore: macOS-only files)
 tests/check.sh              run install.sh twice and check the result
 tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a devbox
 .github/workflows/ci.yml    shellcheck; fresh macOS; Ubuntu 26.04 server + devbox
@@ -80,6 +82,6 @@ tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a de
 
 ## Testing
 
-CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks Ghostty and its config on macOS (and their absence on Ubuntu), checks that fish is the login shell, finds Homebrew on its own and draws the Starship prompt when interactive, and installs and runs a bottle (`hello`).
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks Ghostty, its config and the OpenMono fonts on macOS (and their absence on Ubuntu), checks that fish is the login shell, finds Homebrew on its own and draws the Starship prompt when interactive, and installs and runs a bottle (`hello`).
 
 See [AGENTS.md](AGENTS.md) for the rules for changes.

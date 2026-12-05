@@ -41,10 +41,26 @@ if [[ "$(uname -s)" == Darwin ]]; then
   # Ghostty itself accepts the managed config (e.g. the theme exists).
   /Applications/Ghostty.app/Contents/MacOS/ghostty +validate-config --config-file="${HOME}/.config/ghostty/config.ghostty"
   echo "ok: Ghostty installed, config valid"
+
+  # OpenMono: 184 fonts in their own folder; ~/Library and ~/Library/Fonts stay private.
+  test "$(find "${HOME}/Library/Fonts/OpenMono" -name '*.ttf' | wc -l | tr -d ' ')" = 184
+  test "$(stat -f '%Lp' "${HOME}/Library")" = 700
+  test "$(stat -f '%Lp' "${HOME}/Library/Fonts")" = 700
+  # macOS only registers fonts in the real home, not a throwaway HOME.
+  if [[ "${HOME}" == "$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | sed 's/^NFSHomeDirectory: //')" ]]; then
+    fonts="$(/Applications/Ghostty.app/Contents/MacOS/ghostty +list-fonts)"
+    for family in "OpenMono" "OpenMono Kinky" "OpenMono Nerd"; do
+      grep -qx "${family}" <<<"${fonts}" || { echo "font family not found: ${family}" >&2; exit 1; }
+    done
+    echo "ok: OpenMono installed (184 fonts), Ghostty finds all three families"
+  else
+    echo "ok: OpenMono installed (184 fonts); font registration not checked (throwaway HOME)"
+  fi
 else
   if brew list --cask ghostty >/dev/null 2>&1; then echo "Ghostty installed on $(uname -s)" >&2; exit 1; fi
   test ! -e "${HOME}/.config/ghostty"
-  echo "ok: no Ghostty or Ghostty config (not macOS)"
+  test ! -e "${HOME}/Library"
+  echo "ok: no Ghostty, Ghostty config or fonts (not macOS)"
 fi
 
 # fish, started with no Homebrew on PATH, finds it and starship by itself, and an
