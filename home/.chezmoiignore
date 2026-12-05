@@ -1,0 +1,4 @@
+{{- /* Ghostty is installed on macOS only (Brewfile), so its config is too. */ -}}
+{{ if ne .chezmoi.os "darwin" }}
+.config/ghostty
+{{ end }}

@@ -30,7 +30,7 @@ fish becomes your login shell, so open a new terminal (or log in again) to start
 
 ## What it installs
 
-The [`Brewfile`](Brewfile): `fish` and `starship`; on macOS also the [Ghostty](https://ghostty.org/) terminal (`cask "ghostty" if OS.mac?`), with its default config (none is managed here). Ghostty's default font has Nerd Font icons built in, so Starship's default icons display correctly.
+The [`Brewfile`](Brewfile): `fish` and `starship`; on macOS also the [Ghostty](https://ghostty.org/) terminal (`cask "ghostty" if OS.mac?`), configured by `~/.config/ghostty/config.ghostty` (below). Ghostty's default font has Nerd Font icons built in, so Starship's default icons display correctly.
 
 ## What it manages
 
@@ -38,6 +38,7 @@ The [`Brewfile`](Brewfile): `fish` and `starship`; on macOS also the [Ghostty](h
 |---|---|
 | `~/.config/fish/conf.d/homebrew.fish` | fish: puts Homebrew on `PATH` (`brew shellenv fish`) from whichever Homebrew prefix exists. |
 | `~/.config/fish/conf.d/starship.fish` | fish: starts the Starship prompt in interactive shells. Starship's default look: there is no `starship.toml`. |
+| `~/.config/ghostty/config.ghostty` | macOS only (`home/.chezmoiignore`): Ghostty's settings: Rose Pine Moon theme on a black, 85% opaque background (no blur), no confirmation when closing, and shell integration without the prompt cursor, sudo wrapper or title. Everything else is Ghostty's default. |
 | `~/.config/chezmoi/chezmoi.toml` | chezmoi's config, from `home/.chezmoi.toml.tmpl`: remembers the source clone. |
 
 Nothing else yet: fish's own `config.fish` is not managed. Starship's default look uses [Nerd Font](https://www.nerdfonts.com/) icons; without one, some icons show as boxes (fonts are not handled yet).
@@ -79,6 +80,6 @@ tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a de
 
 ## Testing
 
-CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks that fish is the login shell, finds Homebrew on its own and draws the Starship prompt when interactive, and installs and runs a bottle (`hello`).
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks Ghostty and its config on macOS (and their absence on Ubuntu), checks that fish is the login shell, finds Homebrew on its own and draws the Starship prompt when interactive, and installs and runs a bottle (`hello`).
 
 See [AGENTS.md](AGENTS.md) for the rules for changes.

@@ -38,10 +38,13 @@ starship --version
 if [[ "$(uname -s)" == Darwin ]]; then
   brew list --cask ghostty >/dev/null
   test -d /Applications/Ghostty.app
-  echo "ok: Ghostty installed"
+  # Ghostty itself accepts the managed config (e.g. the theme exists).
+  /Applications/Ghostty.app/Contents/MacOS/ghostty +validate-config --config-file="${HOME}/.config/ghostty/config.ghostty"
+  echo "ok: Ghostty installed, config valid"
 else
   if brew list --cask ghostty >/dev/null 2>&1; then echo "Ghostty installed on $(uname -s)" >&2; exit 1; fi
-  echo "ok: Ghostty not installed (not macOS)"
+  test ! -e "${HOME}/.config/ghostty"
+  echo "ok: no Ghostty or Ghostty config (not macOS)"
 fi
 
 # fish, started with no Homebrew on PATH, finds it and starship by itself, and an

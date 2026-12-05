@@ -1,0 +1,10 @@
+# Ghostty config (macOS). Managed by chezmoi from github.com/liljamesjohn/dotfiles; edit it there.
+# Anything not set here is Ghostty's default: ghostty +show-config --default --docs
+
+theme = Rose Pine Moon
+background = 000000
+# background-opacity needs a full Ghostty restart on macOS.
+background-opacity = 0.85
+background-blur = false
+confirm-close-surface = false
+shell-integration-features = no-cursor,no-sudo,no-title
