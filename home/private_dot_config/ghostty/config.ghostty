@@ -16,6 +16,12 @@ adjust-cell-height = 28%
 # (off is lighter, higher strengths heavier).
 font-thicken = true
 font-thicken-strength = 0
+# One weight: bold text is drawn at the normal weight (as VS Code's terminal), bold italic
+# as plain italic, and Ghostty doesn't fake a heavier bold.
+font-style-bold = false
+font-family-bold-italic = "OpenMono Nerd"
+font-style-bold-italic = Italic
+font-synthetic-style = no-bold,no-bold-italic
 cursor-style = block
 cursor-style-blink = false
 mouse-hide-while-typing = true
