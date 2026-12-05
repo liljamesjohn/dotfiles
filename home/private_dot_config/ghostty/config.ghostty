@@ -2,9 +2,6 @@
 # Anything not set here is Ghostty's default: ghostty +show-config --default --docs
 
 theme = GitHub Light Default
-# background-opacity needs a full Ghostty restart on macOS.
-background-opacity = 0.85
-background-blur = false
 confirm-close-surface = false
 shell-integration-features = no-cursor,no-sudo,no-title
 
