@@ -6,12 +6,15 @@ confirm-close-surface = false
 shell-integration-features = no-cursor,no-sudo,no-title
 
 # OpenMono Nerd (from .chezmoiexternal.toml): one cell per character, Nerd Font icons,
-# ligatures on by default. Cell adjustments give line height 1.6 (font: 1.25) and
-# +0.25pt letter spacing (cell: 7.8pt at 13pt).
+# ligatures on by default. adjust-cell-height gives line height 1.6 (font: 1.25).
+# No adjust-cell-width: cells are whole pixels, so +0.25pt letter spacing rounds up to
+# a full extra pixel per character; the font's own width (16px at 2x) is closest.
 font-family = "OpenMono Nerd"
 font-size = 13
 adjust-cell-height = 28%
-adjust-cell-width = 3.2%
+# Blend text edges in linear space: dark text on the light theme looks thinner, closer to
+# VS Code (macOS default `native` draws it heavier).
+alpha-blending = linear
 cursor-style = block
 cursor-style-blink = false
 mouse-hide-while-typing = true
