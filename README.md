@@ -38,7 +38,7 @@ The [`Brewfile`](Brewfile): `fish` and `starship`; on macOS also the [Ghostty](h
 |---|---|
 | `~/.config/fish/conf.d/homebrew.fish` | fish: puts Homebrew on `PATH` (`brew shellenv fish`) from whichever Homebrew prefix exists. |
 | `~/.config/fish/conf.d/starship.fish` | fish: starts the Starship prompt in interactive shells. Starship's default look: there is no `starship.toml`. |
-| `~/.config/ghostty/config.ghostty` | macOS only (`home/.chezmoiignore`): Ghostty's settings: Rose Pine Moon theme on a black, 85% opaque background (no blur), no confirmation when closing, and shell integration without the prompt cursor, sudo wrapper or title. Everything else is Ghostty's default. |
+| `~/.config/ghostty/config.ghostty` | macOS only (`home/.chezmoiignore`): Ghostty's settings: Rose Pine Moon theme on a black, 85% opaque background (no blur), no confirmation when closing, shell integration without the prompt cursor, sudo wrapper or title; font size 13, a steady block cursor, mouse hidden while typing, copy on select, no scrollbar. Everything else is Ghostty's default. |
 | `~/.config/chezmoi/chezmoi.toml` | chezmoi's config, from `home/.chezmoi.toml.tmpl`: remembers the source clone. |
 
 Nothing else yet: fish's own `config.fish` is not managed. Starship's default look uses [Nerd Font](https://www.nerdfonts.com/) icons; without one, some icons show as boxes (fonts are not handled yet).

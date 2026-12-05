@@ -8,3 +8,10 @@ background-opacity = 0.85
 background-blur = false
 confirm-close-surface = false
 shell-integration-features = no-cursor,no-sudo,no-title
+
+font-size = 13
+cursor-style = block
+cursor-style-blink = false
+mouse-hide-while-typing = true
+copy-on-select = true
+scrollbar = never
