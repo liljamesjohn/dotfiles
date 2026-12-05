@@ -12,9 +12,6 @@ shell-integration-features = no-cursor,no-sudo,no-title
 font-family = "OpenMono Nerd"
 font-size = 13
 adjust-cell-height = 28%
-# Blend text edges in linear space: dark text on the light theme looks thinner, closer to
-# VS Code (macOS default `native` draws it heavier).
-alpha-blending = linear
 cursor-style = block
 cursor-style-blink = false
 mouse-hide-while-typing = true
