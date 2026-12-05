@@ -12,6 +12,10 @@ shell-integration-features = no-cursor,no-sudo,no-title
 font-family = "OpenMono Nerd"
 font-size = 13
 adjust-cell-height = 28%
+# macOS font smoothing (as VS Code uses) at its lightest strength: closest to VS Code
+# (off is lighter, higher strengths heavier).
+font-thicken = true
+font-thicken-strength = 0
 cursor-style = block
 cursor-style-blink = false
 mouse-hide-while-typing = true
