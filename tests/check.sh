@@ -92,6 +92,20 @@ env -i HOME="${HOME}" PATH=/usr/bin:/bin "${fish_bin}" -c '
   echo "ok: non-interactive fish has brew, no prompt"
 '
 
+# Every fish, whatever it inherits, gets the same language (en_GB.UTF-8 where installed,
+# else C.UTF-8), UTC times and no Homebrew analytics.
+# (grep without -q: with pipefail, grep stopping early would fail the pipeline.)
+if locale -a 2>/dev/null | grep -iE '^en_GB\.utf-?8$' >/dev/null; then lang=en_GB.UTF-8; else lang=C.UTF-8; fi
+# shellcheck disable=SC2016 # fish code, expanded by fish
+env -i HOME="${HOME}" PATH=/usr/bin:/bin LANG=en_US.UTF-8 TZ=America/New_York "${fish_bin}" -c '
+  test "$LANG" = '"${lang}"'; or begin; echo "LANG is $LANG" >&2; exit 1; end
+  test "$TZ" = UTC; and test (date +%Z) = UTC; or begin; echo "TZ is $TZ" >&2; exit 1; end
+  test "$HOMEBREW_NO_ANALYTICS" = 1; or exit 1
+  # The locale really works: a C program run from fish starts with no locale warning.
+  test -z "$(LC_ALL= locale 2>&1 >/dev/null)"; or begin; locale; exit 1; end
+  echo "ok: fish has LANG=$LANG, TZ=UTC, no Homebrew analytics"
+'
+
 # Homebrew actually works: install and run a bottle.
 brew install --quiet hello
 hello

@@ -18,6 +18,8 @@ DOTFILES_REPO="${DOTFILES_REPO:-liljamesjohn/dotfiles}"
 HOMEBREW_INSTALL_URL="https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
 # Homebrew's Linux requirements (https://docs.brew.sh/Homebrew-on-Linux#requirements).
 LINUX_PACKAGES=(build-essential procps curl file git)
+# No Homebrew analytics for the brew commands below (fish sets it too: conf.d/homebrew.fish).
+export HOMEBREW_NO_ANALYTICS=1
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }

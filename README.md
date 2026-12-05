@@ -22,7 +22,7 @@ fish becomes your login shell, so open a new terminal (or log in again) to start
 `install.sh`:
 
 1. **Ubuntu only:** installs Homebrew's requirements (`build-essential procps curl file git`) with `apt` if any are missing (asks for your sudo password).
-2. **Homebrew:** runs the [official installer](https://github.com/Homebrew/install) if `brew` isn't in its default prefix yet: `/opt/homebrew` (macOS, Apple Silicon) or `/home/linuxbrew/.linuxbrew` (Linux). With a terminal it asks for confirmation and your sudo password; without one it runs non-interactively.
+2. **Homebrew:** runs the [official installer](https://github.com/Homebrew/install) if `brew` isn't in its default prefix yet: `/opt/homebrew` (macOS, Apple Silicon) or `/home/linuxbrew/.linuxbrew` (Linux). With a terminal it asks for confirmation and your sudo password; without one it runs non-interactively. Homebrew analytics are off for every `brew` command `install.sh` runs (`HOMEBREW_NO_ANALYTICS=1`).
 3. **chezmoi:** `brew install chezmoi` if missing.
 4. **Dotfiles:** `chezmoi init --apply --force` (from a clone, or by cloning this repo into `~/.local/share/chezmoi`); later runs from curl `chezmoi update` instead. `--force` overwrites local edits to managed files.
 5. **Packages:** `brew bundle install` with the repo's [`Brewfile`](Brewfile), which installs what's missing and upgrades what's outdated.
@@ -36,7 +36,8 @@ The [`Brewfile`](Brewfile): `fish` and `starship`; on macOS also the [Ghostty](h
 
 | File | Purpose |
 |---|---|
-| `~/.config/fish/conf.d/homebrew.fish` | fish: puts Homebrew on `PATH` (`brew shellenv fish`) from whichever Homebrew prefix exists. |
+| `~/.config/fish/conf.d/homebrew.fish` | fish: puts Homebrew on `PATH` (`brew shellenv fish`) from whichever Homebrew prefix exists, and turns off Homebrew analytics (`HOMEBREW_NO_ANALYTICS=1`; `install.sh` sets it too). |
+| `~/.config/fish/conf.d/locale.fish` | fish: `LANG=en_GB.UTF-8` (or `C.UTF-8` where en_GB isn't installed, e.g. minimal Ubuntu servers, so nothing warns about a missing locale) and `TZ=UTC` (times shown in UTC; the system time zone is unchanged). Set for every fish and what it starts, replacing what it inherits (Ghostty, SSH). |
 | `~/.config/fish/conf.d/starship.fish` | fish: starts the Starship prompt in interactive shells. Starship's default look: there is no `starship.toml`. |
 | `~/.config/ghostty/config.ghostty` | macOS only (`home/.chezmoiignore`): Ghostty's settings: GitHub Light Default theme, OpenMono Nerd at 13pt with line height 1.6, light font smoothing and one weight (bold drawn at normal weight), no confirmation when closing, shell integration without the prompt cursor, sudo wrapper or title; a steady block cursor, mouse hidden while typing, copy on select, no scrollbar. Everything else is Ghostty's default. |
 | `~/Library/Fonts/OpenMono/` | macOS only: the [OpenMono](https://openmono.com) fonts, all three families (OpenMono, OpenMono Kinky, OpenMono Nerd; 184 `.ttf` files). There is no Homebrew cask yet, so chezmoi downloads the pinned release and checks its SHA-256 (`home/.chezmoiexternal.toml`); the download is cached. `~/Library` and `~/Library/Fonts` stay private (0700). |
@@ -82,6 +83,6 @@ tests/ubuntu-container.sh   CI: fresh Ubuntu container as a plain server or a de
 
 ## Testing
 
-CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks Ghostty, its config and the OpenMono fonts on macOS (and their absence on Ubuntu), checks that fish is the login shell, finds Homebrew on its own and draws the Starship prompt when interactive, and installs and runs a bottle (`hello`).
+CI runs on every push and weekly: shellcheck, and `tests/check.sh` on a fresh macOS runner (preinstalled Homebrew removed first) and in `ubuntu:26.04` containers. The devbox variant matches the devbox hardening: `/tmp` noexec, umask 027, sudo needs a password. `check.sh` runs `install.sh` twice, then requires `chezmoi verify` to pass, `chezmoi diff` to be empty and `brew bundle check` to pass, checks Ghostty, its config and the OpenMono fonts on macOS (and their absence on Ubuntu), checks that fish is the login shell, finds Homebrew on its own and draws the Starship prompt when interactive, sets the language, UTC and no Homebrew analytics whatever it inherits, and installs and runs a bottle (`hello`).
 
 See [AGENTS.md](AGENTS.md) for the rules for changes.
