@@ -1,2 +1,6 @@
 # Local notes, not committed.
 /NOTES.md
+
+# Temporary local fish setup, not part of the dotfiles.
+/home/private_dot_config/private_fish/private_conf.d/node.fish
+/home/private_dot_config/private_fish/private_conf.d/path.fish
