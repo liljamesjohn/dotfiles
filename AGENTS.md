@@ -36,5 +36,5 @@ T=$(mktemp -d) && HOME=$T ./install.sh && HOME=$T ./install.sh &&
 
 CI (`.github/workflows/ci.yml`) runs `tests/check.sh` on fresh macOS and Ubuntu
 machines. Keep it green, add a check there for new behaviour, and say if you
-couldn't run something. Changes to behaviour update README.md (install steps,
-"What it manages") in the same commit.
+couldn't run something. Changes to behaviour update the header comments in
+`install.sh`, the `Brewfile` and the files in `home/` in the same commit.

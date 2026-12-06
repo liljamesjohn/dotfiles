@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Set up this machine from github.com/liljamesjohn/dotfiles (macOS or Ubuntu).
 #
+#   0. Ubuntu     (Homebrew's requirements with apt, if missing; asks for sudo)
 #   1. Homebrew   (official installer; skipped when already installed)
 #   2. chezmoi    (from Homebrew)
 #   3. dotfiles   (chezmoi init/update + apply)
