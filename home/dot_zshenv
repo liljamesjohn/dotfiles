@@ -13,6 +13,11 @@ for brew_prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
 done
 unset brew_prefix
 
+# Programs installed just for you (e.g. by pi, pipx, uv), first on PATH: they win over
+# Homebrew and system programs with the same name (as Ubuntu's ~/.profile does for bash).
+# Only if the folder exists ((N-/): a folder, or a link to one).
+path=(~/.local/bin(N-/) $path)
+
 # British English, UTF-8. Where en_GB.UTF-8 isn't installed (e.g. minimal Ubuntu servers),
 # C.UTF-8 instead (every system has it), so programs don't warn about a missing locale.
 # macOS always has it (checked without running a program); Linux lists it in `locale -a`.

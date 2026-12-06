@@ -174,28 +174,35 @@ else
   echo "ok: no Ghostty, Ghostty config or fonts (not macOS)"
 fi
 
+# A program installed just for the user (as pi is), in ~/.local/bin: zsh finds it by name.
+mkdir -p "${HOME}/.local/bin"
+printf '#!/bin/sh\necho ok\n' >"${HOME}/.local/bin/dotfiles-local-bin-check"
+chmod 755 "${HOME}/.local/bin/dotfiles-local-bin-check"
+
 # zsh, started with no Homebrew on PATH, finds it by itself, and an interactive zsh has
-# emacs keys (even with a vi $EDITOR), the history search on Up, completion, the pure prompt
-# and both plugins, with nothing printed to stderr (e.g. compinit's insecure directories).
+# ~/.local/bin's programs, emacs keys (even with a vi $EDITOR), the history search on Up,
+# completion, the pure prompt and both plugins, with nothing printed to stderr (e.g.
+# compinit's insecure directories).
 zsh_bin="$(brew --prefix)/bin/zsh"
 zsh_err="$(mktemp)"
 # shellcheck disable=SC2016 # zsh code, expanded by zsh
 env -i HOME="${HOME}" USER="${USER:-$(id -un)}" TERM=xterm PATH=/usr/bin:/bin EDITOR=vim \
   "${zsh_bin}" -i -c '
   [[ $(command -v brew) == $HOMEBREW_PREFIX/bin/brew ]] || { echo "no brew" >&2; exit 1; }
+  [[ $(dotfiles-local-bin-check) == ok ]] || { echo "~/.local/bin not on PATH" >&2; exit 1; }
   [[ $(bindkey -lL main) == "bindkey -A emacs main" ]] || { echo "not emacs keys" >&2; exit 1; }
   [[ $(bindkey "^[[A") == *up-line-or-beginning-search ]] || { echo "Up not bound" >&2; exit 1; }
   (( $+functions[compdef] )) || { echo "no compinit" >&2; exit 1; }
   [[ $prompt_theme[1] == pure ]] || { echo "prompt is not pure" >&2; exit 1; }
   (( $+functions[_zsh_autosuggest_start] )) || { echo "no autosuggestions" >&2; exit 1; }
   (( $+functions[_zsh_highlight] )) || { echo "no syntax highlighting" >&2; exit 1; }
-  echo "ok: interactive zsh has brew, emacs keys, history search, completion, pure and both plugins"
+  echo "ok: interactive zsh has brew, ~/.local/bin, emacs keys, history search, completion, pure and both plugins"
 ' </dev/null 2>"${zsh_err}" || { cat "${zsh_err}" >&2; exit 1; }
 if [[ -s "${zsh_err}" ]]; then echo "interactive zsh printed to stderr:" >&2; cat "${zsh_err}" >&2; exit 1; fi
 rm -f "${zsh_err}"
 
-# Homebrew's zsh is the login shell and listed in /etc/shells. A login zsh has Homebrew first
-# on PATH (after macOS's path_helper), and the language and time zone from ~/.zshenv (the
+# Homebrew's zsh is the login shell and listed in /etc/shells. A login zsh has ~/.local/bin,
+# then Homebrew, first on PATH (after macOS's path_helper), and the language and time zone from ~/.zshenv (the
 # system's /etc/zprofile, e.g. a devbox's, doesn't undo them).
 login_shell="$(login_shell)"
 test "${login_shell}" = "${zsh_bin}"
@@ -205,10 +212,10 @@ if locale -a 2>/dev/null | grep -iE '^en_GB\.utf-?8$' >/dev/null; then lang=en_G
 # shellcheck disable=SC2016 # zsh code, expanded by zsh
 env -i HOME="${HOME}" PATH=/usr/bin:/bin "${login_shell}" -l -c '
   [[ -o login ]] || exit 1
-  [[ $path[1] == $HOMEBREW_PREFIX/bin ]] || { echo "PATH is $PATH" >&2; exit 1; }
+  [[ $path[1] == $HOME/.local/bin && $path[2] == $HOMEBREW_PREFIX/bin ]] || { echo "PATH is $PATH" >&2; exit 1; }
   [[ $LANG == '"${lang}"' && $TZ == UTC ]] || { echo "LANG is $LANG, TZ is $TZ" >&2; exit 1; }
 '
-echo "ok: login shell is ${login_shell}, with Homebrew first on PATH"
+echo "ok: login shell is ${login_shell}, with ~/.local/bin then Homebrew first on PATH"
 
 # A login zsh gets the same idle timeout (TMOUT) as a login bash: set on a devbox by the CIS
 # hardening in /etc/profile.d, empty elsewhere.
@@ -219,13 +226,24 @@ zsh_tmout="$(env -i HOME="${HOME}" PATH=/usr/bin:/bin "${login_shell}" -l -c 'ec
 test "${zsh_tmout}" = "${bash_tmout}" || { echo "TMOUT: zsh '${zsh_tmout}', bash '${bash_tmout}'" >&2; exit 1; }
 echo "ok: login zsh has TMOUT='${zsh_tmout}', as login bash"
 
-# Non-interactive zsh gets Homebrew but no prompt or plugins.
+# Non-interactive zsh gets ~/.local/bin first, and Homebrew, but no prompt or plugins.
 # shellcheck disable=SC2016 # zsh code, expanded by zsh
 env -i HOME="${HOME}" PATH=/usr/bin:/bin "${zsh_bin}" -c '
+  [[ $path[1] == $HOME/.local/bin ]] || { echo "PATH is $PATH" >&2; exit 1; }
   command -v brew >/dev/null || exit 1
   (( ! $+prompt_theme && ! $+functions[_zsh_autosuggest_start] )) || exit 1
-  echo "ok: non-interactive zsh has brew, no prompt or plugins"
+  echo "ok: non-interactive zsh has ~/.local/bin first and brew, no prompt or plugins"
 '
+
+# With no ~/.local/bin, a login zsh doesn't put it on PATH.
+no_local_bin="$(mktemp -d)"
+cp "${HOME}/.zshenv" "${HOME}/.zprofile" "${no_local_bin}/"
+# shellcheck disable=SC2016 # zsh code, expanded by zsh
+env -i HOME="${no_local_bin}" PATH=/usr/bin:/bin "${zsh_bin}" -l -c '
+  (( ! ${path[(Ie)$HOME/.local/bin]} )) || { echo "PATH is $PATH" >&2; exit 1; }
+'
+rm -rf "${no_local_bin}"
+echo "ok: with no ~/.local/bin, zsh leaves it off PATH"
 
 # Every zsh, whatever it inherits, gets the same language (en_GB.UTF-8 where installed,
 # else C.UTF-8), UTC times and no Homebrew analytics.
