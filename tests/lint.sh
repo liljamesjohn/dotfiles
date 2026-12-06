@@ -40,10 +40,10 @@ if [[ -f "${ext}" ]]; then
     body="$(awk -v n="${line}" 'NR > n && /^\[/ { exit } NR > n' "${ext}")"
     grep -qE '^checksum\.sha256 *= *"[0-9a-f]{64}"' <<<"${body}" ||
       fail "${ext}:${line}: ${entry} has no checksum.sha256 (add the download's SHA-256)"
-    if grep -E '^url *=' <<<"${body}" | grep -qiE '/(latest|HEAD|main|master)(/|"|$)'; then
+    if grep -qiE '^url *=.*/(latest|HEAD|main|master)(/|"|$)' <<<"${body}"; then
       fail "${ext}:${line}: ${entry} URL isn't pinned (use a release version, not latest/HEAD/main)"
     fi
-    comments_above "${ext}" "${line}" | grep -qE '^# not-homebrew: *[^ ]' ||
+    grep -qE '^# not-homebrew: *[^ ]' <<<"$(comments_above "${ext}" "${line}")" ||
       fail "${ext}:${line}: ${entry} needs a '# not-homebrew: <reason>' comment above it (or use the Brewfile)"
   done < <(grep -nE '^\[' "${ext}")
 fi
@@ -52,8 +52,8 @@ fi
 # `# unpinned: <reason>` above.
 while IFS= read -r f; do
   while IFS=: read -r line _; do
-    if comments_above "${f}" "${line}" | grep -qE '^[[:space:]]*# unpinned: *[^ ]'; then continue; fi
-    if sed -n "${line},$((line + 2))p" "${f}" | grep -qE 'sha256|shasum'; then continue; fi
+    if grep -qE '^[[:space:]]*# unpinned: *[^ ]' <<<"$(comments_above "${f}" "${line}")"; then continue; fi
+    if grep -qE 'sha256|shasum' <<<"$(sed -n "${line},$((line + 2))p" "${f}")"; then continue; fi
     fail "${f}:${line}: download isn't verified (check its SHA-256, or add '# unpinned: <reason>' above)"
   done < <(grep -nE '(^|[^[:alnum:]_-])(curl|wget)[[:space:]]+(-|"?https?:|"?\$)' "${f}" | grep -vE '^[0-9]+:[[:space:]]*#')
 done < <(files | grep -E '\.sh$|^\.github/workflows/|^home/')
@@ -67,7 +67,7 @@ done < <(grep -nHE '^[[:space:]-]*uses:' .github/workflows/*.yml | grep -vE 'use
 # (LINUX_PACKAGES in install.sh). tests/ubuntu-container.sh sets up test machines: exempt.
 apt_lines="$(grep -cE 'apt-get install|apt install' install.sh || true)"
 # shellcheck disable=SC2016 # the literal text "${missing[@]}"
-if [[ "${apt_lines}" != 1 ]] || ! grep -E 'apt-get install' install.sh | grep -qF '"${missing[@]}"'; then
+if [[ "${apt_lines}" != 1 ]] || ! grep -qF '"${missing[@]}"' <<<"$(grep -E 'apt-get install' install.sh)"; then
   fail "install.sh: apt may only install LINUX_PACKAGES (one 'apt-get install ... \"\${missing[@]}\"'); add other tools to the Brewfile"
 fi
 while IFS= read -r hit; do

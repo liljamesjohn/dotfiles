@@ -95,7 +95,9 @@ echo "ok: the second run changed nothing"
 echo "::group::install.sh (third run, repairs a damaged setup)"
 echo "# local edit" >>"${HOME}/.zshrc"
 rm "${HOME}/.zprofile"
-chmod g+w "$(brew --prefix)/share/zsh-completions"
+# World-writable: unsafe for compinit everywhere (group-writable is fine on Linux, where
+# the group is the user's own).
+chmod o+w "$(brew --prefix)/share/zsh-completions"
 if [[ "$(uname -s)" == Darwin ]]; then chmod 755 "${HOME}/Library/Fonts"; fi
 "${repo}/install.sh"
 echo "::endgroup::"

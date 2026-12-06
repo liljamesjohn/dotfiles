@@ -38,7 +38,7 @@ case "${mode}" in
     # reads /etc/zprofile, not Ubuntu's /etc/zsh/zprofile).
     printf 'typeset -xr TMOUT=900\n' >/etc/profile.d/tmout.sh
     printf "emulate sh -c '. /etc/profile'\n" >/etc/zprofile
-    if findmnt -no OPTIONS /tmp | grep -qw noexec; then echo "/tmp is noexec"; else
+    if grep -qw noexec <<<"$(findmnt -no OPTIONS /tmp)"; then echo "/tmp is noexec"; else
       echo "expected /tmp to be mounted noexec" >&2; exit 1; fi
     ;;
   *) echo "unknown mode: ${mode}" >&2; exit 2 ;;

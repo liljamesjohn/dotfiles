@@ -36,7 +36,7 @@ install_linux_packages() {
   command -v dpkg-query >/dev/null || die "Linux support is Ubuntu only (no dpkg-query)"
   local missing=() pkg
   for pkg in "${LINUX_PACKAGES[@]}"; do
-    if ! dpkg-query -W -f='${Status}' "${pkg}" 2>/dev/null | grep -q 'install ok installed'; then
+    if ! grep -q 'install ok installed' <<<"$(dpkg-query -W -f='${Status}' "${pkg}" 2>/dev/null || true)"; then
       missing+=("${pkg}")
     fi
   done
