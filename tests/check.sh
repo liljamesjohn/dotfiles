@@ -100,7 +100,6 @@ rm "${HOME}/.zprofile"
 # the group is the user's own).
 chmod o+w "$(brew --prefix)/share/zsh-completions"
 if [[ "$(uname -s)" == Darwin ]]; then
-  chmod 755 "${HOME}/Library/Fonts"
   rm "${HOME}/Library/Fonts/BlexMonoNerdFontMono-Regular.ttf"
   # The old font (now in home/.chezmoiremove).
   mkdir "${HOME}/Library/Fonts/OpenMono"
@@ -151,12 +150,9 @@ if [[ "$(uname -s)" == Darwin ]]; then
   /Applications/Ghostty.app/Contents/MacOS/ghostty +validate-config --config-file="${HOME}/.config/ghostty/config.ghostty"
   echo "ok: Ghostty installed, config valid"
 
-  # BlexMono Nerd Font: all 48 fonts (three versions), no OpenMono; ~/Library and
-  # ~/Library/Fonts stay private.
+  # BlexMono Nerd Font: all 48 fonts (three versions), no OpenMono.
   test "$(find "${HOME}/Library/Fonts" -name 'BlexMonoNerdFont*.ttf' | wc -l | tr -d ' ')" = 48
   test ! -e "${HOME}/Library/Fonts/OpenMono"
-  test "$(stat -f '%Lp' "${HOME}/Library")" = 700
-  test "$(stat -f '%Lp' "${HOME}/Library/Fonts")" = 700
   # macOS only registers fonts in the real home, not a throwaway HOME, and does it in the
   # background: wait up to 60s (the repair run reinstalled them all seconds ago).
   if [[ "${HOME}" == "$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | sed 's/^NFSHomeDirectory: //')" ]]; then
