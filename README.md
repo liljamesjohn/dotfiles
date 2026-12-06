@@ -26,7 +26,8 @@ Homebrew's zsh becomes your login shell, so open a new terminal (or log in again
 3. **chezmoi:** `brew install chezmoi` if missing.
 4. **Dotfiles:** `chezmoi init --apply --force` (from a clone, or by cloning this repo into `~/.local/share/chezmoi`); later runs from curl `chezmoi update` instead. `--force` overwrites local edits to managed files.
 5. **Packages:** `brew bundle install` with the repo's [`Brewfile`](Brewfile), which installs what's missing and upgrades what's outdated.
-6. **Login shell:** makes Homebrew's zsh your login shell (the same zsh version on both OSes). It first checks that zsh runs, then adds it to `/etc/shells` and runs `chsh` (with sudo) only if needed. Undo with `chsh -s /bin/zsh` (macOS) or `chsh -s /bin/bash` (Ubuntu); a later `install.sh` run sets Homebrew's zsh again.
+6. **zsh completion folders:** zsh's `compinit` refuses folders that others can write to, and the Homebrew installer makes some group-writable (macOS). As [Homebrew's docs](https://docs.brew.sh/Shell-Completion) advise, `install.sh` asks zsh's `compaudit` which folders are insecure and removes group/world write access from only those (no sudo: you own the Homebrew prefix).
+7. **Login shell:** makes Homebrew's zsh your login shell (the same zsh version on both OSes). It first checks that zsh runs, then adds it to `/etc/shells` and runs `chsh` (with sudo) only if needed. Undo with `chsh -s /bin/zsh` (macOS) or `chsh -s /bin/bash` (Ubuntu); a later `install.sh` run sets Homebrew's zsh again.
 
 ## What it installs
 
@@ -73,7 +74,7 @@ chezmoi cd            # open a shell in the source clone
 ## Layout
 
 ```
-install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile → login shell)
+install.sh                  entry point (Homebrew → chezmoi → apply → Brewfile → completion folders → login shell)
 Brewfile                    packages for every machine (brew bundle)
 .chezmoiroot                chezmoi's source state lives in home/
 home/                       chezmoi source state (private_dot_config/… → ~/.config/…, folders kept 0700;

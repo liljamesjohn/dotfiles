@@ -5,7 +5,8 @@
 #   2. chezmoi    (from Homebrew)
 #   3. dotfiles   (chezmoi init/update + apply)
 #   4. Brewfile   (brew bundle: installs and upgrades the packages in the repo's Brewfile)
-#   5. zsh        (login shell; sudo only when /etc/shells or the login shell must change)
+#   5. completion (Homebrew's zsh completion folders made safe for compinit)
+#   6. zsh        (login shell; sudo only when /etc/shells or the login shell must change)
 #
 # Safe to re-run: every step converges, so any machine ends in the same state.
 #
@@ -114,6 +115,28 @@ install_brewfile() {
   brew bundle install --file="${brewfile}"
 }
 
+# zsh's compinit refuses folders others can write to ("insecure directories"), and the
+# Homebrew installer makes some of them group-writable (macOS). As Homebrew's docs say:
+# ask compaudit, using ~/.zshrc's completion folders, and remove group/world write access
+# from only what it lists. The user owns the prefix, so this needs no sudo.
+fix_zsh_completion_dirs() {
+  local prefix insecure dir
+  prefix="$(brew --prefix)"
+  # shellcheck disable=SC2016 # zsh code, expanded by zsh
+  insecure="$("${prefix}/bin/zsh" -f -c '
+    fpath=($1/share/zsh-completions $1/share/zsh/site-functions $fpath)
+    autoload -Uz compaudit && compaudit' zsh "${prefix}" 2>/dev/null || true)"
+  if [[ -z "${insecure}" ]]; then
+    log "zsh completion folders already safe"
+    return 0
+  fi
+  while IFS= read -r dir; do
+    [[ -e "${dir}" ]] || continue
+    log "Removing group/world write access from ${dir} (zsh compinit)"
+    chmod go-w "${dir}"
+  done <<<"${insecure}"
+}
+
 current_login_shell() {
   local user
   user="$(id -un)"
@@ -152,6 +175,7 @@ main() {
   install_chezmoi
   apply_dotfiles
   install_brewfile
+  fix_zsh_completion_dirs
   set_login_shell
   log "Done."
 }
