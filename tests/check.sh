@@ -56,6 +56,7 @@ snapshot() {
       if [[ -e "${p}" ]]; then echo "unmanaged ${p} $(cksum <"${p}")"; fi
     done
     echo "names: $(find . -mindepth 1 -maxdepth 1 | sort | tr '\n' ' ')"
+    if [[ -d Library/Fonts ]]; then echo "fonts: $(find Library/Fonts -mindepth 1 | sort | tr '\n' ' ')"; fi
   )
   echo "/etc/shells $(cksum </etc/shells)"
   echo "login shell $(login_shell)"
@@ -98,7 +99,13 @@ rm "${HOME}/.zprofile"
 # World-writable: unsafe for compinit everywhere (group-writable is fine on Linux, where
 # the group is the user's own).
 chmod o+w "$(brew --prefix)/share/zsh-completions"
-if [[ "$(uname -s)" == Darwin ]]; then chmod 755 "${HOME}/Library/Fonts"; fi
+if [[ "$(uname -s)" == Darwin ]]; then
+  chmod 755 "${HOME}/Library/Fonts"
+  rm "${HOME}/Library/Fonts/BlexMonoNerdFontMono-Regular.ttf"
+  # The old font (now in home/.chezmoiremove).
+  mkdir "${HOME}/Library/Fonts/OpenMono"
+  touch "${HOME}/Library/Fonts/OpenMono/OpenMono-Regular.ttf"
+fi
 "${repo}/install.sh"
 echo "::endgroup::"
 same_snapshot after-second after-repair "the third run didn't repair the damaged setup (diff above)"
@@ -144,19 +151,21 @@ if [[ "$(uname -s)" == Darwin ]]; then
   /Applications/Ghostty.app/Contents/MacOS/ghostty +validate-config --config-file="${HOME}/.config/ghostty/config.ghostty"
   echo "ok: Ghostty installed, config valid"
 
-  # OpenMono: 184 fonts in their own folder; ~/Library and ~/Library/Fonts stay private.
-  test "$(find "${HOME}/Library/Fonts/OpenMono" -name '*.ttf' | wc -l | tr -d ' ')" = 184
+  # BlexMono Nerd Font: all 48 fonts (three versions), no OpenMono; ~/Library and
+  # ~/Library/Fonts stay private.
+  test "$(find "${HOME}/Library/Fonts" -name 'BlexMonoNerdFont*.ttf' | wc -l | tr -d ' ')" = 48
+  test ! -e "${HOME}/Library/Fonts/OpenMono"
   test "$(stat -f '%Lp' "${HOME}/Library")" = 700
   test "$(stat -f '%Lp' "${HOME}/Library/Fonts")" = 700
   # macOS only registers fonts in the real home, not a throwaway HOME.
   if [[ "${HOME}" == "$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | sed 's/^NFSHomeDirectory: //')" ]]; then
     fonts="$(/Applications/Ghostty.app/Contents/MacOS/ghostty +list-fonts)"
-    for family in "OpenMono" "OpenMono Kinky" "OpenMono Nerd"; do
+    for family in "BlexMono Nerd Font" "BlexMono Nerd Font Mono" "BlexMono Nerd Font Propo"; do
       grep -qx "${family}" <<<"${fonts}" || { echo "font family not found: ${family}" >&2; exit 1; }
     done
-    echo "ok: OpenMono installed (184 fonts), Ghostty finds all three families"
+    echo "ok: BlexMono Nerd Font installed (48 fonts), Ghostty finds all three families"
   else
-    echo "ok: OpenMono installed (184 fonts); font registration not checked (throwaway HOME)"
+    echo "ok: BlexMono Nerd Font installed (48 fonts); font registration not checked (throwaway HOME)"
   fi
 else
   if brew list --cask ghostty >/dev/null 2>&1; then echo "Ghostty installed on $(uname -s)" >&2; exit 1; fi

@@ -5,13 +5,13 @@ theme = GitHub Light Default
 confirm-close-surface = false
 shell-integration-features = no-cursor,no-sudo,no-title
 
-# OpenMono Nerd (from .chezmoiexternal.toml): one cell per character, Nerd Font icons,
-# ligatures on by default. adjust-cell-height gives line height 1.6 (font: 1.25).
+# BlexMono Nerd Font Mono (IBM Plex Mono, from the Brewfile): Nerd Font icons one cell wide,
+# no ligatures. adjust-cell-height gives line height 1.6 (font: 1.3).
 # No adjust-cell-width: cells are whole pixels, so +0.25pt letter spacing rounds up to
 # a full extra pixel per character; the font's own width (16px at 2x) is closest.
-font-family = "OpenMono Nerd"
+font-family = "BlexMono Nerd Font Mono"
 font-size = 13
-adjust-cell-height = 28%
+adjust-cell-height = 23%
 # macOS font smoothing (as VS Code uses) at its lightest strength: closest to VS Code
 # (off is lighter, higher strengths heavier).
 font-thicken = true
@@ -19,7 +19,7 @@ font-thicken-strength = 0
 # One weight: bold text is drawn at the normal weight (as VS Code's terminal), bold italic
 # as plain italic, and Ghostty doesn't fake a heavier bold.
 font-style-bold = false
-font-family-bold-italic = "OpenMono Nerd"
+font-family-bold-italic = "BlexMono Nerd Font Mono"
 font-style-bold-italic = Italic
 font-synthetic-style = no-bold,no-bold-italic
 cursor-style = block

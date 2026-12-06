@@ -101,12 +101,43 @@ apply_dotfiles() {
 
 # The Brewfile sits at the root of the repo chezmoi now uses (one level above
 # .chezmoiroot's home/), whichever way the repo got here.
-install_brewfile() {
+brewfile_path() {
   local brewfile
   brewfile="$(dirname "$(chezmoi source-path)")/Brewfile"
   [[ -f "${brewfile}" ]] || die "Brewfile not found: ${brewfile}"
+  echo "${brewfile}"
+}
+
+install_brewfile() {
+  local brewfile
+  brewfile="$(brewfile_path)"
   log "Installing packages from ${brewfile}"
   brew bundle install --file="${brewfile}"
+}
+
+# Homebrew puts a font cask's fonts in the ~/Library/Fonts of the HOME that installed it,
+# but counts the cask as installed for every HOME, so brew bundle won't put back deleted
+# fonts (or install them for another HOME). Reinstall Brewfile font casks with fonts missing.
+reinstall_missing_fonts() {
+  [[ "$(uname -s)" == Darwin ]] || return 0
+  local casks cask fonts font missing
+  casks="$(sed -n 's/^cask "\(font-[^"]*\)".*/\1/p' "$(brewfile_path)")"
+  # fd 3: brew mustn't read the list from stdin.
+  while IFS= read -r cask <&3; do
+    [[ -n "${cask}" ]] || continue
+    fonts="$(brew info --cask --json=v2 "${cask}" | grep -o 'Library/Fonts/[^"]*')" ||
+      die "${cask}: Homebrew lists no fonts for it"
+    missing=0
+    while IFS= read -r font; do
+      [[ -f "${HOME}/${font}" ]] || missing=$((missing + 1))
+    done <<<"${fonts}"
+    if [[ ${missing} -eq 0 ]]; then
+      log "${cask} fonts already in ~/Library/Fonts"
+    else
+      log "Reinstalling ${cask}: ${missing} fonts missing from ~/Library/Fonts"
+      brew reinstall --cask "${cask}"
+    fi
+  done 3<<<"${casks}"
 }
 
 # zsh's compinit refuses folders others can write to ("insecure directories"), and the
@@ -169,6 +200,7 @@ main() {
   install_chezmoi
   apply_dotfiles
   install_brewfile
+  reinstall_missing_fonts
   fix_zsh_completion_dirs
   set_login_shell
   log "Done."
