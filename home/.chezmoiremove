@@ -1,4 +1,0 @@
-{{- /* OpenMono, the old terminal font (from a download); BlexMono Nerd Font (Brewfile) replaced it. */ -}}
-{{ if eq .chezmoi.os "darwin" }}
-Library/Fonts/OpenMono
-{{ end }}
