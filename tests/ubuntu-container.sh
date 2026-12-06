@@ -7,8 +7,10 @@
 #   devbox  like ~/workspace/devbox: sudo needs a password the test never gives, umask
 #           027, /tmp noexec (from the container options). Provisioning (as root) creates
 #           the Homebrew prefix for the user and installs the requirements, so install.sh
-#           must never need sudo. It also makes fish the login shell (Homebrew's fish,
-#           installed later by install.sh), so install.sh finds nothing to change.
+#           must never need sudo. It also makes zsh the login shell (Homebrew's zsh,
+#           installed later by install.sh), so install.sh finds nothing to change, and
+#           has the CIS idle timeout (TMOUT, read-only) in /etc/profile.d, which login zsh
+#           reads through /etc/zprofile.
 set -euo pipefail
 
 mode="${1:?usage: $0 server|devbox}"
@@ -30,8 +32,12 @@ case "${mode}" in
     echo "${user} ALL=(ALL:ALL) ALL" >/etc/sudoers.d/90-${user}
     apt-get install -y -qq build-essential procps file >/dev/null
     install -d -o "${user}" -g "${user}" -m 0755 /home/linuxbrew /home/linuxbrew/.linuxbrew
-    echo /home/linuxbrew/.linuxbrew/bin/fish >>/etc/shells
-    usermod --shell /home/linuxbrew/.linuxbrew/bin/fish "${user}"
+    echo /home/linuxbrew/.linuxbrew/bin/zsh >>/etc/shells
+    usermod --shell /home/linuxbrew/.linuxbrew/bin/zsh "${user}"
+    # CIS 5.4.3.2 as the devbox sets it, and /etc/profile for login zsh (Homebrew's zsh
+    # reads /etc/zprofile, not Ubuntu's /etc/zsh/zprofile).
+    printf 'typeset -xr TMOUT=900\n' >/etc/profile.d/tmout.sh
+    printf "emulate sh -c '. /etc/profile'\n" >/etc/zprofile
     if findmnt -no OPTIONS /tmp | grep -qw noexec; then echo "/tmp is noexec"; else
       echo "expected /tmp to be mounted noexec" >&2; exit 1; fi
     ;;

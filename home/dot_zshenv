@@ -1,0 +1,27 @@
+# Read by every zsh (login, interactive, scripts): Homebrew on PATH, language and time zone.
+# Managed by chezmoi from github.com/liljamesjohn/dotfiles; edit it there.
+
+# No Homebrew analytics (install.sh sets it too, for its own brew commands).
+export HOMEBREW_NO_ANALYTICS=1
+
+# Homebrew on PATH: /opt/homebrew on macOS, /home/linuxbrew/.linuxbrew on Linux.
+typeset -U path fpath # no duplicate entries
+for brew_prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
+  if [[ -x $brew_prefix/bin/brew ]]; then
+    eval "$($brew_prefix/bin/brew shellenv zsh)"
+    break
+  fi
+done
+unset brew_prefix
+
+# British English, UTF-8. Where en_GB.UTF-8 isn't installed (e.g. minimal Ubuntu servers),
+# C.UTF-8 instead (every system has it), so programs don't warn about a missing locale.
+# macOS always has it (checked without running a program); Linux lists it in `locale -a`.
+if [[ -d /usr/share/locale/en_GB.UTF-8 ]] || locale -a 2>/dev/null | grep -qiE '^en_GB\.utf-?8$'; then
+  export LANG=en_GB.UTF-8
+else
+  export LANG=C.UTF-8
+fi
+
+# Times shown in UTC on every machine (the system clock and its time zone are unchanged).
+export TZ=UTC

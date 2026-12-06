@@ -1,0 +1,8 @@
+# Read by login zsh, after ~/.zshenv and /etc/zprofile.
+# Managed by chezmoi from github.com/liljamesjohn/dotfiles; edit it there.
+
+# Homebrew first on PATH again: on macOS /etc/zprofile runs path_helper, which moves the
+# system folders in front of what ~/.zshenv added.
+if [[ -n $HOMEBREW_PREFIX ]]; then
+  path=($HOMEBREW_PREFIX/bin $HOMEBREW_PREFIX/sbin $path)
+fi

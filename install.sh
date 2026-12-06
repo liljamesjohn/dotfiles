@@ -5,7 +5,7 @@
 #   2. chezmoi    (from Homebrew)
 #   3. dotfiles   (chezmoi init/update + apply)
 #   4. Brewfile   (brew bundle: installs and upgrades the packages in the repo's Brewfile)
-#   5. fish       (login shell; sudo only when /etc/shells or the login shell must change)
+#   5. zsh        (login shell; sudo only when /etc/shells or the login shell must change)
 #
 # Safe to re-run: every step converges, so any machine ends in the same state.
 #
@@ -18,7 +18,7 @@ DOTFILES_REPO="${DOTFILES_REPO:-liljamesjohn/dotfiles}"
 HOMEBREW_INSTALL_URL="https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
 # Homebrew's Linux requirements (https://docs.brew.sh/Homebrew-on-Linux#requirements).
 LINUX_PACKAGES=(build-essential procps curl file git)
-# No Homebrew analytics for the brew commands below (fish sets it too: conf.d/homebrew.fish).
+# No Homebrew analytics for the brew commands below (zsh sets it too: ~/.zshenv).
 export HOMEBREW_NO_ANALYTICS=1
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -124,25 +124,25 @@ current_login_shell() {
 }
 
 set_login_shell() {
-  local fish
-  fish="$(brew --prefix)/bin/fish"
+  local zsh
+  zsh="$(brew --prefix)/bin/zsh"
   # Never make a shell that doesn't start the login shell.
-  "${fish}" --no-config -c true || die "${fish} doesn't run; login shell left unchanged"
+  "${zsh}" -f -c true || die "${zsh} doesn't run; login shell left unchanged"
 
-  if ! grep -qxF "${fish}" /etc/shells; then
-    log "Adding ${fish} to /etc/shells"
+  if ! grep -qxF "${zsh}" /etc/shells; then
+    log "Adding ${zsh} to /etc/shells"
     # Start on a new line if the file doesn't end with one.
     if [[ -n "$(tail -c 1 /etc/shells)" ]]; then echo | as_root tee -a /etc/shells >/dev/null; fi
-    echo "${fish}" | as_root tee -a /etc/shells >/dev/null
+    echo "${zsh}" | as_root tee -a /etc/shells >/dev/null
   fi
 
-  if [[ "$(current_login_shell)" == "${fish}" ]]; then
-    log "Login shell is already fish"
+  if [[ "$(current_login_shell)" == "${zsh}" ]]; then
+    log "Login shell is already Homebrew's zsh"
   else
-    log "Setting login shell to ${fish}"
-    as_root chsh -s "${fish}" "$(id -un)"
-    [[ "$(current_login_shell)" == "${fish}" ]] || die "login shell is still $(current_login_shell)"
-    log "New terminals and logins now start fish"
+    log "Setting login shell to ${zsh}"
+    as_root chsh -s "${zsh}" "$(id -un)"
+    [[ "$(current_login_shell)" == "${zsh}" ]] || die "login shell is still $(current_login_shell)"
+    log "New terminals and logins now start zsh"
   fi
 }
 
