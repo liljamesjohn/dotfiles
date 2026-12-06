@@ -160,10 +160,12 @@ if [[ "$(uname -s)" == Darwin ]]; then
   # macOS only registers fonts in the real home, not a throwaway HOME, and does it in the
   # background: wait up to 60s (the repair run reinstalled them all seconds ago).
   if [[ "${HOME}" == "$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | sed 's/^NFSHomeDirectory: //')" ]]; then
+    # --family: without it, Ghostty lists only monospaced fonts (not the Nerd Font and Propo
+    # versions, whose icons or letters differ in width).
     for try in $(seq 30); do
-      fonts="$(/Applications/Ghostty.app/Contents/MacOS/ghostty +list-fonts)"
       missing=""
       for family in "BlexMono Nerd Font" "BlexMono Nerd Font Mono" "BlexMono Nerd Font Propo"; do
+        fonts="$(/Applications/Ghostty.app/Contents/MacOS/ghostty +list-fonts --family="${family}")"
         grep -qx "${family}" <<<"${fonts}" || missing="${missing} '${family}'"
       done
       if [[ -z "${missing}" ]]; then break; fi
