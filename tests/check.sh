@@ -157,13 +157,20 @@ if [[ "$(uname -s)" == Darwin ]]; then
   test ! -e "${HOME}/Library/Fonts/OpenMono"
   test "$(stat -f '%Lp' "${HOME}/Library")" = 700
   test "$(stat -f '%Lp' "${HOME}/Library/Fonts")" = 700
-  # macOS only registers fonts in the real home, not a throwaway HOME.
+  # macOS only registers fonts in the real home, not a throwaway HOME, and does it in the
+  # background: wait up to 60s (the repair run reinstalled them all seconds ago).
   if [[ "${HOME}" == "$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | sed 's/^NFSHomeDirectory: //')" ]]; then
-    fonts="$(/Applications/Ghostty.app/Contents/MacOS/ghostty +list-fonts)"
-    for family in "BlexMono Nerd Font" "BlexMono Nerd Font Mono" "BlexMono Nerd Font Propo"; do
-      grep -qx "${family}" <<<"${fonts}" || { echo "font family not found: ${family}" >&2; exit 1; }
+    for try in $(seq 30); do
+      fonts="$(/Applications/Ghostty.app/Contents/MacOS/ghostty +list-fonts)"
+      missing=""
+      for family in "BlexMono Nerd Font" "BlexMono Nerd Font Mono" "BlexMono Nerd Font Propo"; do
+        grep -qx "${family}" <<<"${fonts}" || missing="${missing} '${family}'"
+      done
+      if [[ -z "${missing}" ]]; then break; fi
+      sleep 2
     done
-    echo "ok: BlexMono Nerd Font installed (48 fonts), Ghostty finds all three families"
+    if [[ -n "${missing}" ]]; then echo "font families not found after 60s:${missing}" >&2; exit 1; fi
+    echo "ok: BlexMono Nerd Font installed (48 fonts), Ghostty finds all three families (try ${try})"
   else
     echo "ok: BlexMono Nerd Font installed (48 fonts); font registration not checked (throwaway HOME)"
   fi
