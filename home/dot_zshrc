@@ -1,18 +1,15 @@
-# Read by interactive zsh: keys, history, completion, the pure prompt and two plugins.
+# Read by interactive zsh.
 # Managed by chezmoi from github.com/liljamesjohn/dotfiles; edit it there.
 
 # Emacs keys (zsh picks vi keys when $EDITOR or $VISUAL contains "vi").
 bindkey -e
 
-# History: shared between open shells, no duplicates, commands starting with a space not saved.
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
 SAVEHIST=50000
 setopt share_history hist_ignore_all_dups hist_ignore_space
-# `# comments` allowed on the command line.
 setopt interactive_comments
 
-# Up/Down search history for what's typed so far.
 autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
@@ -21,14 +18,12 @@ bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-searc
 
 # Everything below comes from Homebrew (Brewfile), put on PATH by ~/.zshenv.
 if [[ -n $HOMEBREW_PREFIX ]]; then
-  # Completion: zsh's own, Homebrew's (site-functions) and zsh-completions; a menu to pick
-  # from, lower case matches upper case.
+  # Homebrew's site-functions is already on fpath (brew shellenv in ~/.zshenv).
   fpath=($HOMEBREW_PREFIX/share/zsh-completions $fpath)
   autoload -Uz compinit && compinit
   zstyle ':completion:*' menu select
   zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
-  # The pure prompt, default look.
   autoload -Uz promptinit && promptinit && prompt pure
 
   source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh

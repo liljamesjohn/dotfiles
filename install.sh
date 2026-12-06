@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
-# Set up this machine from github.com/liljamesjohn/dotfiles (macOS or Ubuntu).
-#
-#   0. Ubuntu     (Homebrew's requirements with apt, if missing; asks for sudo)
-#   1. Homebrew   (official installer; skipped when already installed)
-#   2. chezmoi    (from Homebrew)
-#   3. dotfiles   (chezmoi init/update + apply)
-#   4. Brewfile   (brew bundle: installs and upgrades the packages in the repo's Brewfile)
-#   5. completion (Homebrew's zsh completion folders made safe for compinit)
-#   6. zsh        (login shell; sudo only when /etc/shells or the login shell must change)
-#
-# Safe to re-run: every step converges, so any machine ends in the same state.
+# Set up this machine from github.com/liljamesjohn/dotfiles (macOS or Ubuntu):
+# Homebrew, the dotfiles (chezmoi), the Brewfile, and Homebrew's zsh as the login shell.
+# Safe to re-run. Asks for sudo only to install apt packages or change the login shell.
 #
 # Usage:
 #   bash -c "$(curl -fsSL https://raw.githubusercontent.com/liljamesjohn/dotfiles/main/install.sh)"
@@ -66,6 +58,7 @@ install_homebrew() {
     log "Installing Homebrew to ${prefix}"
     # The installer asks for confirmation and sudo when it has a terminal; without one
     # it runs non-interactively and needs a writable prefix or passwordless sudo.
+    # unpinned: Homebrew's official installer, always the latest (the weekly CI run catches changes).
     /bin/bash -c "$(curl -fsSL "${HOMEBREW_INSTALL_URL}")"
   fi
   eval "$("${prefix}/bin/brew" shellenv)"

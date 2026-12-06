@@ -1,6 +1,7 @@
 # OpenMono (https://openmono.com): all three families (OpenMono, OpenMono Kinky, OpenMono Nerd),
-# 184 .ttf files from the pinned GitHub release, checked against its SHA-256. No Homebrew cask yet
-# (https://github.com/anomalyco/openmono/issues/12); switch to it in the Brewfile when there is one.
+# 184 .ttf files from the pinned GitHub release, checked against its SHA-256.
+# not-homebrew: no Homebrew cask yet (https://github.com/anomalyco/openmono/issues/12); switch to
+# it in the Brewfile when there is one.
 # macOS only (.chezmoiignore). To update: change the version in the URL and the sha256.
 # exact: files from an older release are removed. chezmoi caches the download (~113 MB).
 ["Library/Fonts/OpenMono"]

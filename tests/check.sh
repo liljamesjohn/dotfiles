@@ -1,20 +1,81 @@
 #!/usr/bin/env bash
-# Run install.sh twice as the current user and check the result: the second run must
-# converge to the same state, and Homebrew must work. Used by CI on fresh machines;
-# safe to run locally (it really installs).
+# Run install.sh as the current user and check the result: a second run changes nothing,
+# a third run repairs a damaged setup, and everything works. Used by CI on fresh machines.
+# Locally: HOME=$(mktemp -d) tests/check.sh (it really installs Homebrew, the Brewfile
+# and the login shell; only the dotfiles go to the throwaway HOME).
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+case "$(uname -s)" in
+  Darwin) stat_mode=(stat -L -f '%Lp %N') ;;
+  *) stat_mode=(stat -L -c '%a %n') ;;
+esac
+work="$(mktemp -d)"
+trap 'rm -rf "${work}"' EXIT
+
+login_shell() {
+  case "$(uname -s)" in
+    Darwin) dscl . -read "/Users/$(id -un)" UserShell | sed 's/^UserShell: //' ;;
+    *) getent passwd "$(id -un)" | cut -d: -f7 ;;
+  esac
+}
+
+# Outside CI, don't change this machine's login shell: run only where install.sh already set it.
+if [[ -z "${CI:-}" ]]; then
+  case "$(uname -s)" in
+    Darwin) want=/opt/homebrew/bin/zsh ;;
+    *) want=/home/linuxbrew/.linuxbrew/bin/zsh ;;
+  esac
+  if [[ "$(login_shell)" != "${want}" ]]; then
+    echo "not running: the login shell is $(login_shell), and install.sh would change it to ${want}." >&2
+    echo "Run install.sh first if you want that, or leave this to CI." >&2
+    exit 1
+  fi
+fi
+
+# Folder permissions in HOME before installing ("mode path"); compared at the end.
+dir_modes() {
+  find "${HOME}" -maxdepth 3 -type d -print0 2>/dev/null | xargs -0 "${stat_mode[@]}" 2>/dev/null || true
+}
+
+# Everything install.sh controls: each file chezmoi manages (mode and contents), the names
+# in HOME, shell files it doesn't manage, /etc/shells, the login shell, Homebrew's packages
+# and its zsh completion folders.
+snapshot() {
+  local prefix p
+  prefix="$(brew --prefix)"
+  (
+    cd "${HOME}"
+    chezmoi managed --include=all | while IFS= read -r p; do
+      if [[ -L "${p}" ]]; then echo "link $(readlink "${p}") ${p}"
+      elif [[ -d "${p}" ]]; then echo "dir $("${stat_mode[@]}" "${p}")"
+      elif [[ -f "${p}" ]]; then echo "file $("${stat_mode[@]}" "${p}") $(cksum <"${p}")"
+      else echo "missing ${p}"; fi
+    done
+    for p in .profile .bashrc .bash_profile .zlogin .zlogout; do
+      if [[ -e "${p}" ]]; then echo "unmanaged ${p} $(cksum <"${p}")"; fi
+    done
+    echo "names: $(find . -mindepth 1 -maxdepth 1 | sort | tr '\n' ' ')"
+  )
+  echo "/etc/shells $(cksum </etc/shells)"
+  echo "login shell $(login_shell)"
+  brew list --versions
+  brew list --cask --versions
+  "${stat_mode[@]}" "${prefix}/share" "${prefix}/share/zsh" "${prefix}/share/zsh/site-functions" \
+    "${prefix}/share/zsh-completions"
+}
+
+same_snapshot() {
+  snapshot >"${work}/$2"
+  diff -u "${work}/$1" "${work}/$2" || { echo "$3" >&2; exit 1; }
+}
+
+dir_modes >"${work}/modes-before"
 
 echo "::group::install.sh (first run)"
 "${repo}/install.sh"
 echo "::endgroup::"
 
-echo "::group::install.sh (second run)"
-"${repo}/install.sh"
-echo "::endgroup::"
-
-echo "::group::checks"
 # This process has no Homebrew on PATH: find it in its default prefix.
 for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
   if [[ -x "${prefix}/bin/brew" ]]; then
@@ -23,6 +84,46 @@ for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
   fi
 done
 command -v brew chezmoi
+snapshot >"${work}/after-first"
+
+echo "::group::install.sh (second run)"
+"${repo}/install.sh"
+echo "::endgroup::"
+same_snapshot after-first after-second "the second run changed something (diff above): make that step check before acting"
+echo "ok: the second run changed nothing"
+
+echo "::group::install.sh (third run, repairs a damaged setup)"
+echo "# local edit" >>"${HOME}/.zshrc"
+rm "${HOME}/.zprofile"
+chmod g+w "$(brew --prefix)/share/zsh-completions"
+if [[ "$(uname -s)" == Darwin ]]; then chmod 755 "${HOME}/Library/Fonts"; fi
+"${repo}/install.sh"
+echo "::endgroup::"
+same_snapshot after-second after-repair "the third run didn't repair the damaged setup (diff above)"
+echo "ok: the third run repaired the damaged setup"
+
+echo "::group::checks"
+# Installing made no folder in HOME less private (a permission bit it didn't have before).
+dir_modes >"${work}/modes-after"
+opened="$(awk '
+  function opened(b, a,   i, x, y, k) {
+    b = sprintf("%04d", b); a = sprintf("%04d", a)
+    for (i = 1; i <= 4; i++) {
+      x = substr(b, i, 1) + 0; y = substr(a, i, 1) + 0
+      for (k = 4; k >= 1; k /= 2) if (int(y / k) % 2 && !(int(x / k) % 2)) return 1
+    }
+    return 0
+  }
+  { m = $1; p = $0; sub(/^[^ ]+ /, "", p) }
+  NR == FNR { before[p] = m; next }
+  (p in before) && opened(before[p], m) { print before[p] " -> " m " " p }
+' "${work}/modes-before" "${work}/modes-after")"
+if [[ -n "${opened}" ]]; then
+  echo "folders made less private (prefix them with private_ in home/):" >&2
+  echo "${opened}" >&2
+  exit 1
+fi
+echo "ok: no folder in HOME made less private"
 
 # Every managed file matches the source; nothing left to apply.
 chezmoi verify
@@ -85,10 +186,7 @@ rm -f "${zsh_err}"
 # Homebrew's zsh is the login shell and listed in /etc/shells. A login zsh has Homebrew first
 # on PATH (after macOS's path_helper), and the language and time zone from ~/.zshenv (the
 # system's /etc/zprofile, e.g. a devbox's, doesn't undo them).
-case "$(uname -s)" in
-  Darwin) login_shell="$(dscl . -read "/Users/$(id -un)" UserShell | sed 's/^UserShell: //')" ;;
-  *) login_shell="$(getent passwd "$(id -un)" | cut -d: -f7)" ;;
-esac
+login_shell="$(login_shell)"
 test "${login_shell}" = "${zsh_bin}"
 grep -qxF "${zsh_bin}" /etc/shells
 # (grep without -q: with pipefail, grep stopping early would fail the pipeline.)
@@ -131,8 +229,11 @@ env -i HOME="${HOME}" PATH=/usr/bin:/bin LANG=en_US.UTF-8 TZ=America/New_York "$
 '
 
 # Homebrew actually works: install and run a bottle.
-brew install --quiet hello
-hello
+# CI only, so local runs don't leave a test package behind.
+if [[ -n "${CI:-}" ]]; then
+  brew install --quiet hello
+  hello
+fi
 brew config
 brew doctor || echo "warning: brew doctor reported issues (see above)"
 echo "::endgroup::"

@@ -16,9 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: shellcheck
+      - name: tests/lint.sh
         run: |
-          shellcheck install.sh tests/*.sh
+          # The runner's preinstalled Homebrew (not on PATH): newer shellcheck than apt, and gitleaks.
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install --quiet shellcheck gitleaks
+          tests/lint.sh
 
   # Fresh macOS: the runner's preinstalled Homebrew is removed first.
   macos:
@@ -27,6 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Remove preinstalled Homebrew
         run: |
+          # unpinned: Homebrew's official uninstaller, always the latest.
           NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
           sudo rm -rf /opt/homebrew /usr/local/Homebrew
           ! command -v brew

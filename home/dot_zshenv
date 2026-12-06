@@ -1,10 +1,9 @@
-# Read by every zsh (login, interactive, scripts): Homebrew on PATH, language and time zone.
+# Read by every zsh (login, interactive, scripts).
 # Managed by chezmoi from github.com/liljamesjohn/dotfiles; edit it there.
 
 # No Homebrew analytics (install.sh sets it too, for its own brew commands).
 export HOMEBREW_NO_ANALYTICS=1
 
-# Homebrew on PATH: /opt/homebrew on macOS, /home/linuxbrew/.linuxbrew on Linux.
 typeset -U path fpath # no duplicate entries
 for brew_prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
   if [[ -x $brew_prefix/bin/brew ]]; then
