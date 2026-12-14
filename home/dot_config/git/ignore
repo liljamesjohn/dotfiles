@@ -1,0 +1,27 @@
+# Global ignore rules for every repository (managed by chezmoi).
+# They never affect tracked files, and a repository's own .gitignore overrides them.
+# To see which rule matched: git check-ignore -v <path>
+
+# macOS (selected from github/gitignore Global/macOS.gitignore)
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+.DocumentRevisions-V100
+.apdisk
+
+# Linux (from github/gitignore Global/Linux.gitignore)
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# Local environment files, which usually hold secrets
+.env
+.env.local
+.env.*.local

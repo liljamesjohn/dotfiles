@@ -1,0 +1,34 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Install the VS Code extensions this Mac doesn't have yet. chezmoi runs this again
+# whenever the list changes. Only installs: remove one with `code --uninstall-extension <id>`.
+# VS Code updates them itself. Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+extensions="
+catppuccin.catppuccin-vsc
+catppuccin.catppuccin-vsc-icons
+timonwong.shellcheck
+mkhl.shfmt
+tamasfe.even-better-toml
+redhat.vscode-yaml
+hverlin.mise-vscode
+oxc.oxc-vscode
+yoavbls.pretty-ts-errors
+"
+
+code=$(command -v code || true)
+app_code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+[ -n "$code" ] || [ ! -x "$app_code" ] || code=$app_code
+if [ -z "$code" ]; then
+	echo "VS Code is not installed; skipping its extensions."
+	exit 0
+fi
+
+# Extension IDs are case-insensitive
+installed=$("$code" --list-extensions | tr '[:upper:]' '[:lower:]')
+for id in $extensions; do
+	lower=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
+	grep -qxF "$lower" <<<"$installed" || "$code" --install-extension "$id"
+done
+{{ end -}}

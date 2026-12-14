@@ -1,0 +1,20 @@
+# Global pnpm settings (managed by chezmoi): https://pnpm.io/configuring
+# pnpm's own defaults already block unreviewed dependency builds and exotic
+# transitive sources.
+
+# Don't install versions published less than 7 days ago (default: 1 day). Set
+# explicitly, so strict: resolution fails when no version in range is old enough.
+# https://pnpm.io/settings/dependency-resolution
+minimumReleaseAge: 10080
+
+# Fail an install when a package's trust level drops (e.g. it lost publish provenance).
+# https://pnpm.io/settings/dependency-resolution
+trustPolicy: no-downgrade
+
+# mise alone decides which `node` runs; no pnpm project-aware shims.
+# https://pnpm.io/settings/other
+globalShims: false
+
+# Homebrew updates pnpm, so no "update available" notices (they'd also land in
+# agents' command output).
+updateNotifier: false

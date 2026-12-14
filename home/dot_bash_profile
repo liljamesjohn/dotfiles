@@ -1,0 +1,3 @@
+# ~/.bash_profile: read by login shells (macOS Terminal, SSH). Everything lives in ~/.bashrc.
+# shellcheck source=/dev/null
+[ -r ~/.bashrc ] && . ~/.bashrc

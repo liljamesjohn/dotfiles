@@ -1,0 +1,6 @@
+#!/bin/sh
+# Git's gpg.ssh.program on macOS (config-macos). ssh-keygen doesn't read ~/.ssh/config,
+# so it needs SSH_SK_PROVIDER to reach the Secure Enclave key; Apple's ssh-keygen, which
+# the provider is built for.
+export SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib
+exec /usr/bin/ssh-keygen "$@"

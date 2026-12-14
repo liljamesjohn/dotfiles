@@ -1,0 +1,55 @@
+# Shared Git settings for every machine (managed by chezmoi).
+# Machine-local settings go in ~/.gitconfig, which is read after this file and wins.
+# Reference: https://git-scm.com/docs/git-config
+
+[user]
+	name = {{ .github.name }}
+	email = {{ .github.email }}
+	# Never guess an identity (e.g. user@hostname); fail if unset.
+	useConfigOnly = true
+
+[init]
+	defaultBranch = main
+
+[core]
+	# Print non-ASCII paths as-is instead of octal escapes.
+	quotePath = false
+
+[safe]
+	# Only use bare repositories named via --git-dir/GIT_DIR (Git 3.0 default).
+	bareRepository = explicit
+
+[diff]
+	algorithm = histogram
+	# Terminal only.
+	colorMoved = default
+
+[merge]
+	# Conflict markers include the original text.
+	conflictStyle = zdiff3
+
+[pull]
+	# Stop with one clear error when branches have diverged.
+	ff = only
+
+[push]
+	# First push of a new branch sets its upstream.
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = version:refname
+
+[column]
+	# Terminal only.
+	ui = auto
+
+# macOS only: commit signing and GitHub over SSH (docs/github.md). On Linux the file
+# doesn't exist, and Git skips a missing include.
+[include]
+	path = config-macos

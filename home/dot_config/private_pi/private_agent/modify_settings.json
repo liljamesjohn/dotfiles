@@ -1,0 +1,68 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Manages some of pi's settings and keeps every other key in the file.
+  https://www.chezmoi.io/user-guide/manage-different-types-of-file/
+  Settings reference: https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/settings.md
+
+  ENFORCED: set on every apply, so agents behave the same on every machine.
+  - $schema: editor validation of this file
+  - shellPath: Homebrew's bash 5, not /bin/bash (3.2 on macOS)
+  - shellCommandPrefix: before every agent command, load the environment section of
+    ~/.bashrc and stop Git from opening an editor (commands have no terminal)
+  - selfUpdateCommand: pi is installed by mise, so `pi update` must upgrade it through
+    mise instead of overwriting mise's install in place (pi issues #4102, #10229)
+  - npmCommand: install pi packages with Node 26's npm, whatever Node the current
+    project pins
+  - defaultTools: add codemode to the default tools, so the model can run tool calls
+    in parallel and filter large output before it reaches the context
+  - packages: exact versions, so every machine runs the same package code; bump them here
+  - cacheWarming: "idle" (pi's default): keep prompt caches warm during runs and for up
+    to 30 minutes between them
+
+  APPLIED ONCE: written only when the key is missing; afterwards it is yours to change.
+  - collapseChangelog, terminal.showTerminalProgress, fullscreenExitOutput,
+    quietStartup, retry.maxRetries, hideThinkingBlock
+  - warnings.anthropicExtraUsage: off, because pi-claude-pro shows its own
+    extra-usage notice
+*/ -}}
+{{- $bash := "/home/linuxbrew/.linuxbrew/bin/bash" -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $bash = "/opt/homebrew/bin/bash" -}}
+{{- end -}}
+{{- $s := .chezmoi.stdin | default "{}" | fromJson -}}
+
+{{- /* Enforced */ -}}
+{{- $s = setValueAtPath "$schema" "https://pi.dev/schemas/settings.schema.json" $s -}}
+{{- $s = setValueAtPath "shellPath" $bash $s -}}
+{{- $s = setValueAtPath "shellCommandPrefix" ". ~/.bashrc\nexport GIT_EDITOR=true" $s -}}
+{{- $s = setValueAtPath "selfUpdateCommand" (list "mise" "upgrade" "npm:@earendil-works/pi-coding-agent") $s -}}
+{{- $s = setValueAtPath "npmCommand" (list "mise" "exec" "node@26" "--" "npm") $s -}}
+{{- $s = setValueAtPath "defaultTools" (list "+codemode") $s -}}
+{{- $s = setValueAtPath "packages" (list "npm:pi-claude-pro@1.4.7" "npm:pi-web-access@0.48.0") $s -}}
+{{- $s = setValueAtPath "cacheWarming" "idle" $s -}}
+
+{{- /* Applied once */ -}}
+{{- $unset := "__chezmoi_unset__" -}}
+{{- if not (hasKey $s "collapseChangelog") -}}
+{{-   $s = setValueAtPath "collapseChangelog" true $s -}}
+{{- end -}}
+{{- if eq (toString (dig "terminal" "showTerminalProgress" $unset $s)) $unset -}}
+{{-   $s = setValueAtPath "terminal.showTerminalProgress" true $s -}}
+{{- end -}}
+{{- if not (hasKey $s "fullscreenExitOutput") -}}
+{{-   $s = setValueAtPath "fullscreenExitOutput" "resume-hint" $s -}}
+{{- end -}}
+{{- if not (hasKey $s "quietStartup") -}}
+{{-   $s = setValueAtPath "quietStartup" "header" $s -}}
+{{- end -}}
+{{- if eq (toString (dig "retry" "maxRetries" $unset $s)) $unset -}}
+{{-   $s = setValueAtPath "retry.maxRetries" 5 $s -}}
+{{- end -}}
+{{- if not (hasKey $s "hideThinkingBlock") -}}
+{{-   $s = setValueAtPath "hideThinkingBlock" true $s -}}
+{{- end -}}
+{{- if eq (toString (dig "warnings" "anthropicExtraUsage" $unset $s)) $unset -}}
+{{-   $s = setValueAtPath "warnings.anthropicExtraUsage" false $s -}}
+{{- end -}}
+
+{{- toPrettyJson $s }}

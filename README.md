@@ -1,0 +1,158 @@
+# dotfiles
+
+Personal dotfiles for macOS 27+ and Ubuntu 26.04, managed with [chezmoi](https://www.chezmoi.io/).
+
+Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login shell, a small set of command-line tools, Git configuration (on the Mac, GitHub access with a Secure Enclave key: [docs/github.md](docs/github.md)), Node.js (via mise) with pnpm, and the pi agent harness with tmux, on both machines.
+
+## Layout
+
+- `.chezmoiroot`: tells chezmoi the source state is in `home/`, so repo files like this README stay out of `~`
+- `.gitignore`: keeps macOS's `.DS_Store` files out of the repo
+- `home/.chezmoi.toml.tmpl`: saves the source directory in chezmoi's config, so a clone outside chezmoi's default location keeps working
+- `home/.chezmoiscripts/run_onchange_before_10-install-bash.sh`: installs Homebrew (if missing) and `bash`, then sets it as the login shell
+- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise, pnpm and tmux), plus GNU tools, curl-impersonate and the Ghostty and Tailscale apps (casks) on macOS
+- `home/.chezmoiscripts/run_onchange_after_20-install-packages.sh.tmpl`: installs that list with `brew bundle`; reruns when the list changes
+- `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh.tmpl`: macOS preferences (Finder, Dock, keyboard, trackpad, dark mode, screenshots, and more) and the `~/Developer` and `~/Pictures/Screenshots` folders; reruns when it changes
+- `home/dot_config/mise/config.toml`: global [mise](https://mise.jdx.dev/) tools (Node.js 26 LTS, and the latest [pi](https://github.com/earendil-works/pi) running on Node 26); projects' `.node-version`, `.nvmrc` and `devEngines.runtime` override it
+- `home/.chezmoiscripts/run_onchange_after_30-install-mise-tools.sh.tmpl`: runs `mise install`; reruns when the mise config changes
+- `home/dot_config/pnpm/config.yaml`: global pnpm settings (7-day minimum release age, `trustPolicy: no-downgrade`, no pnpm `node` shims or update notices)
+- `home/dot_bash_profile`: login shells just load `~/.bashrc`
+- `home/dot_bashrc`: an environment section (standard XDG folders; `EDITOR`, `VISUAL`, `LESS`, `DO_NOT_TRACK`; `PNPM_HOME`; PATH with mise shims, pnpm globals, and GNU tools first on macOS) read by every shell, including pi's agent commands; then interactive settings (history, completion, fzf, Starship)
+- `home/dot_config/private_pi/private_agent/AGENTS.md.tmpl`: pi's global instructions: the environment and tools (with a macOS or Ubuntu section), the tmux convention for agents, and web research
+- `home/dot_config/private_pi/private_agent/web-search.json.tmpl`: pi-web-access settings: keyless providers only (search: Exa MCP, Parallel MCP, Keenable, DuckDuckGo, enforced by `webSearch.allowedProviders`; fetch: HTTP, Parallel MCP, Jina Reader), with curl-impersonate fetches on macOS
+- `home/dot_config/tmux/tmux.conf`: tmux settings for pi and agents (extended keys, OSC 52 clipboard, focus events, 50,000-line scrollback, wide detached sessions); no plugins
+- `home/dot_config/ghostty/config.ghostty`: Ghostty settings (macOS only): your look (Catppuccin Mocha, JetBrains Mono ss01, translucent window), right Option as Alt, command-finished notifications, window restore, longer undo of closed terminals, background updates
+- `home/private_Library/Application Support/Code/User/modify_settings.json` (`private_` keeps `~/Library` readable only by you): VS Code settings (macOS): Catppuccin Mocha and JetBrains Mono like Ghostty, no telemetry or AI features, tidy saves; sets only these keys and keeps the rest
+- `home/.chezmoiscripts/run_onchange_after_50-vscode-extensions.sh.tmpl`: installs missing VS Code extensions (macOS; skipped when VS Code isn't installed)
+- `home/.chezmoiignore`: skips Mac-only files (Ghostty, `~/Library`) on Linux
+- `home/dot_config/starship.toml`: a minimal [Starship](https://starship.rs/) prompt that needs no special font
+- `home/dot_config/private_pi/private_agent/modify_settings.json`: manages selected pi settings (see [pi](#pi)), keeping all other keys. pi's agent directory is `~/.config/pi/agent` (set by `PI_CODING_AGENT_DIR` in `~/.bashrc`), so start pi from a shell
+- `home/.chezmoidata/github.yaml`: your GitHub user name, name and email; change them after you fork this repo
+- `home/dot_config/git/config.tmpl`: shared Git settings for every machine, with the identity from `github.yaml`
+- `home/create_dot_gitconfig`: created once, never changed; `git config --global` writes here, and its values override the shared config
+- `home/dot_config/git/ignore`: global ignore rules (OS clutter, local `.env` files)
+- `home/dot_config/git/attributes`: built-in diff drivers, so diff hunk headers name the enclosing function
+- `home/dot_config/git/config-macos.tmpl` and `home/dot_config/git/executable_ssh-sign`: macOS only, included by the shared config: every commit and tag signed with the Mac's Secure Enclave key; my repos over SSH, and every push to GitHub too
+- `home/private_dot_ssh/config` and `home/private_dot_ssh/known_hosts_github`: macOS only: SSH to GitHub with the Secure Enclave key, never prompting, against GitHub's pinned host keys; hosts for one Mac go in the unmanaged `~/.ssh/config.local`
+- `home/.chezmoiscripts/run_onchange_after_60-github.sh.tmpl`: macOS only: makes the Mac's Secure Enclave key, signs `gh` in (expiring tokens), adds the key to GitHub for SSH and signing, makes `gh` Git's HTTPS helper, and writes `~/.config/git/allowed_signers` ([docs/github.md](docs/github.md))
+
+## Set up
+
+To use these dotfiles yourself, fork this repo and set your details in `home/.chezmoidata/github.yaml`.
+
+Both machines install chezmoi to `~/.local/bin`. The scripts use `sudo` and ask for your password on macOS.
+
+The first apply replaces existing files without asking (for example `~/.bashrc` and `~/.bash_profile`); chezmoi only prompts for files it wrote before and that were edited since. Preview first on any machine whose files you want to keep.
+
+### Ubuntu
+
+```sh
+sh -c "$(curl -fsLS https://get.chezmoi.io/lb)" -- init --apply <github-user>
+```
+
+### macOS
+
+```sh
+sh -c "$(curl -fsLS https://get.chezmoi.io/lb)"
+~/.local/bin/chezmoi init --source "$PWD"  # from the repo root
+~/.local/bin/chezmoi diff                  # review what will change
+~/.local/bin/chezmoi apply
+```
+
+The apply opens your browser to sign `gh` in to GitHub ([docs/github.md](docs/github.md)); stay at the Mac with the screen unlocked. Then do the steps `defaults` can't ([docs/macos.md](docs/macos.md)) and set up Tailscale ([docs/tailscale.md](docs/tailscale.md)).
+
+### Check
+
+Start a new login session (reconnect over SSH, or open a new terminal window), then run:
+
+```sh
+echo "$BASH_VERSION"  # expect 5.3.x from Homebrew, not /bin/bash
+echo "$SHELL"         # /opt/homebrew/bin/bash or /home/linuxbrew/.linuxbrew/bin/bash
+sed --version | head -1  # GNU sed on both OSes
+```
+
+Node.js and pnpm (`node` should resolve to `~/.local/share/mise/shims/node`):
+
+```sh
+node -v; npm -v; pnpm -v; command -v node  # v26.x, npm, pnpm 12.x, the shim
+pnpm config get trustPolicy                # no-downgrade
+pnpm store path                            # under ~/.local/share/pnpm/store
+mkdir -p /tmp/n24 && cd /tmp/n24 && echo 24 > .node-version && node -v  # v24.x, installed on first use
+```
+
+Then in pi (after `/reload` or a restart), run `!echo "$BASH_VERSION"; command -v rg fd jq sed node pnpm` and expect the same results.
+
+GitHub, on the Mac (more in [docs/github.md](docs/github.md)):
+
+```sh
+ssh -T git@github.com        # Hi <github-user>! You've successfully authenticated...
+gh auth status               # logged in (keyring), with a token that expires and refreshes
+git log -1 --show-signature  # after a commit: Good "git" signature ... ECDSA-SK
+```
+
+## pi
+
+The same dotfiles give every machine the same pi version channel, pinned Node.js, and managed settings. These stay per machine and are not managed: `auth.json` (credentials), `trust.json`, `mcp.json`, and `models.json` in `~/.config/pi/agent`, and sessions in `~/.local/state/pi/sessions` (set by `PI_CODING_AGENT_SESSION_DIR` in `~/.bashrc`).
+
+Settings (`~/.config/pi/agent/settings.json`) are managed key by key; every other key is left alone:
+
+- Enforced on every apply, so agents behave the same everywhere: `$schema`, `shellPath`, `shellCommandPrefix`, `selfUpdateCommand`, `npmCommand` (Node 26's npm for packages), `defaultTools` (`+codemode`), `packages` (exact versions; bump them in the settings template, as `pi install` changes are reverted on the next apply), `cacheWarming` (`idle`).
+- Applied once, only when missing, then yours to change in `/settings`: `collapseChangelog`, `terminal.showTerminalProgress`, `fullscreenExitOutput` (`resume-hint`), `quietStartup` (`header`), `retry.maxRetries` (5), `hideThinkingBlock`, `warnings.anthropicExtraUsage` (off; pi-claude-pro shows its own notice).
+- Not managed: model, provider and thinking level (save them with Ctrl+S in `/model` and `/thinking`), and personal display settings.
+
+Check:
+
+```sh
+pi --version                      # latest release
+pi update                         # runs: mise upgrade npm:@earendil-works/pi-coding-agent
+```
+
+### On a server
+
+Run pi inside tmux so work continues when the connection drops or your laptop sleeps:
+
+```sh
+tailscale ssh <user>@<host>
+tmux new -As pi                   # attach, or create the session
+cd ~/project && pi
+# detach: Ctrl-b d; reattach later: tmux new -As pi
+```
+
+- Sign in once per server, without a browser on it: `pi auth login <provider> --no-browser` (device code), or `pi auth login <provider> --api-key` with a key that has a low spending limit. Credentials go when the server is deleted; revoke API keys when you are done.
+- After a reboot or a lost tmux session: `cd ~/project && pi --continue`.
+- One-off scripted tasks: `tailscale ssh <user>@<host> 'cd ~/project && timeout 30m pi -p "..."'`. The `timeout` guards against pi not exiting while an MCP server is connected ([pi#12238](https://github.com/earendil-works/pi/issues/12238)).
+- In tmux, Shift+Enter should insert a new line and Enter should submit. If not, see [pi's tmux guide](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/tmux.md).
+
+## tmux
+
+- Your sessions: `tmux new -As main` attaches, or creates the session. Detach with `Ctrl-b d`.
+- Agents use a private socket so they never touch your sessions: `tmux -L agents ls`, and `tmux -L agents attach -t <name>` to watch one (pi's global instructions tell agents how).
+- Settings take effect for a new tmux server: `tmux kill-server` (ends every session on it).
+- Servers don't know Ghostty's terminal type (`xterm-ghostty`), so interactive shells there fall back to `xterm-256color` (`~/.bashrc`); tmux still detects Ghostty's features.
+
+Check inside tmux:
+
+```sh
+tmux display -p '#{client_termfeatures}'  # includes RGB, extkeys, clipboard, focus, progressbar
+tmux show -s extended-keys set-clipboard focus-events
+```
+
+## Ghostty
+
+- Settings live in `~/.config/ghostty/config.ghostty`. A config in `~/Library/Application Support/com.mitchellh.ghostty/` loads after it and wins, so keep that one empty or remove it.
+- Check a change with `ghostty +validate-config`, then reload with `Cmd+Shift+,`.
+- Right Option is Alt (pi's `Alt+Enter` queues a follow-up); left Option types special characters.
+- Use Ghostty tabs and splits locally; tmux on servers.
+
+## Node.js projects
+
+- Pin Node.js with `.node-version` (for example `26`) and pnpm with an exact `"packageManager": "pnpm@<version>"` in `package.json`. mise picks the Node.js version; pnpm switches to the pinned pnpm by itself.
+- mise also reads other repos' `.nvmrc` and `package.json` `devEngines.runtime`.
+- A project `mise.toml` that sets environment variables or tasks needs `mise trust` once; until then mise's tools fail in that folder with an "untrusted" error.
+- pnpm blocks dependency build scripts until they are approved: on `ERR_PNPM_IGNORED_BUILDS`, add the package under `allowBuilds` in `pnpm-workspace.yaml`.
+
+## Update
+
+- Dotfiles: `chezmoi update` (pulls and applies)
+- Homebrew packages (including mise, pnpm and tmux): `brew upgrade`
+- Node.js patch releases: `mise upgrade`; change the major in `home/dot_config/mise/config.toml`

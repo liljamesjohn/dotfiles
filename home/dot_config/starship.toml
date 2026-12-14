@@ -1,0 +1,14 @@
+# Starship prompt: https://starship.rs/config/
+# Core modules only, with plain symbols, so no icon (Nerd) font is needed.
+"$schema" = "https://starship.rs/config-schema.json"
+
+format = "$username$hostname$directory$git_branch$git_state$git_status$cmd_duration$status$line_break$character"
+
+# Default is 500 ms; keep the prompt responsive in large repos.
+command_timeout = 200
+
+[git_branch]
+symbol = "" # default is a Nerd Font icon
+
+[status]
+disabled = false # show the exit code of failed commands

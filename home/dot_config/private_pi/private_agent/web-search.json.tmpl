@@ -1,0 +1,18 @@
+{
+  "webSearch": {
+    "allowedProviders": ["exa", "parallel-mcp", "keenable", "duckduckgo"]
+  },
+  "searchRouting": {
+    "providers": ["exa", "parallel-mcp", "keenable", "duckduckgo"],
+    "fallbackOn": ["transient", "quota", "network", "invalid-response", "unsupported", "empty", "domain-miss"]
+  },
+  "fetchRouting": {
+    "providers": ["http", "parallel-mcp", "jina"],
+    "allowRemoteHostedProviders": true
+  }
+{{- if eq .chezmoi.os "darwin" }},
+  "fetchContent": {
+    "curl": "curl_chrome152_macos"
+  }
+{{- end }}
+}

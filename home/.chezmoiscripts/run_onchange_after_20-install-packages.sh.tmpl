@@ -1,0 +1,26 @@
+#!/bin/bash
+# Install the Homebrew formulae listed in .chezmoidata/packages.yaml.
+# chezmoi runs this again whenever the rendered list changes.
+# https://www.chezmoi.io/user-guide/advanced/install-packages-declaratively/
+# Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+{{ if eq .chezmoi.os "darwin" -}}
+brew=/opt/homebrew/bin/brew
+{{- else -}}
+brew=/home/linuxbrew/.linuxbrew/bin/brew
+{{- end }}
+
+"$brew" bundle --file=/dev/stdin <<'EOF'
+{{ range .packages.common -}}
+brew {{ . | quote }}
+{{ end -}}
+{{ if eq .chezmoi.os "darwin" -}}
+{{ range .packages.darwin -}}
+brew {{ . | quote }}
+{{ end -}}
+{{ range .packages.darwin_casks -}}
+cask {{ . | quote }}
+{{ end -}}
+{{ end -}}
+EOF

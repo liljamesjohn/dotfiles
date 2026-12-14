@@ -1,0 +1,20 @@
+# SSH client config (managed by chezmoi, macOS only). Reference: https://man.openbsd.org/ssh_config
+# Hosts for this Mac only go in ~/.ssh/config.local (not managed; may be absent). It's read
+# first, and for each option ssh keeps the first value it finds.
+Include config.local
+
+# GitHub, with this Mac's Secure Enclave key (docs/github.md)
+Host github.com
+	User git
+	# A reference to the key in the Secure Enclave, not a secret; written by
+	# .chezmoiscripts/run_onchange_after_60-github.sh.tmpl
+	IdentityFile ~/.ssh/id_ecdsa_sk_github
+	SecurityKeyProvider /usr/lib/ssh-keychain.dylib
+	IdentitiesOnly yes
+	IdentityAgent none
+	# Never wait for input, so an agent's git command fails instead of hanging
+	BatchMode yes
+	# GitHub's published host keys; if GitHub replaces one, ssh refuses to connect
+	UserKnownHostsFile ~/.ssh/known_hosts_github
+	StrictHostKeyChecking yes
+	UpdateHostKeys no

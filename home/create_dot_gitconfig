@@ -1,0 +1,2 @@
+# Machine-local Git settings. chezmoi creates this file once and never changes it.
+# `git config --global` writes here, and values here override ~/.config/git/config.

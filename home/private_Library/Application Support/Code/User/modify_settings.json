@@ -1,0 +1,27 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  VS Code settings (macOS): sets these keys on every apply and keeps the rest of the file,
+  comments included. Extensions: run_onchange_after_50-vscode-extensions.sh.tmpl.
+  - Ghostty's look: Catppuccin Mocha, JetBrains Mono 13 with its ss01 stylistic set
+  - No telemetry; no chat, inline suggestions or Copilot (pi does that), so the
+    secondary side bar Chat opens in would only be empty
+  - Final newline and no trailing whitespace on save; no start page
+  - ShellCheck from PATH instead of the extension's bundled copy, so the editor warns
+    about what the repo's check reports
+  https://www.chezmoi.io/user-guide/manage-different-types-of-file/
+*/ -}}
+{{- .chezmoi.stdin | default "{}" | parseJsonc
+    | addValueAtPathJsonc "/workbench.colorTheme" "Catppuccin Mocha"
+    | addValueAtPathJsonc "/workbench.iconTheme" "catppuccin-mocha"
+    | addValueAtPathJsonc "/editor.fontFamily" "JetBrains Mono"
+    | addValueAtPathJsonc "/editor.fontSize" 13
+    | addValueAtPathJsonc "/editor.fontLigatures" "'ss01'"
+    | addValueAtPathJsonc "/terminal.integrated.fontFamily" "JetBrains Mono"
+    | addValueAtPathJsonc "/telemetry.telemetryLevel" "off"
+    | addValueAtPathJsonc "/chat.disableAIFeatures" true
+    | addValueAtPathJsonc "/workbench.secondarySideBar.defaultVisibility" "hidden"
+    | addValueAtPathJsonc "/files.insertFinalNewline" true
+    | addValueAtPathJsonc "/files.trimTrailingWhitespace" true
+    | addValueAtPathJsonc "/workbench.startupEditor" "none"
+    | addValueAtPathJsonc "/shellcheck.executablePath" "shellcheck"
+    | formatJsonc }}

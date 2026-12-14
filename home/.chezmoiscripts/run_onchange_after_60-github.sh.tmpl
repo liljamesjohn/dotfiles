@@ -1,0 +1,167 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# GitHub access for this Mac (docs/github.md): one SSH key in the Secure Enclave for
+# pushing, pulling and signing; gh signed in with expiring tokens; gh as Git's HTTPS helper.
+# Makes and adds only what's missing, so on a Mac that's set up it changes nothing.
+# chezmoi runs it again whenever it changes. To run it on demand:
+#   chezmoi execute-template <"$(chezmoi source-path)/.chezmoiscripts/run_onchange_after_60-github.sh.tmpl" | /bin/bash
+# The first time, be at the Mac with the screen unlocked: it opens the browser for GitHub.
+# Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+# GitHub user name, from .chezmoidata/github.yaml
+user={{ .github.user | quote }}
+label=github                      # the key's label in the Secure Enclave
+key=$HOME/.ssh/id_ecdsa_sk_github # also in ~/.ssh/config and ~/.config/git/config-macos
+signers=$HOME/.config/git/allowed_signers
+# Scopes beyond gh's minimum (repo, read:org, gist): agents may delete repos.
+scopes=delete_repo
+# Held only while adding this Mac's key to GitHub, then given back.
+key_scopes=write:public_key,write:ssh_signing_key
+
+gh=/opt/homebrew/bin/gh
+git=/opt/homebrew/bin/git
+jq=/usr/bin/jq # macOS's own (15+)
+# Apple's ssh-keygen reaches the Secure Enclave through this provider.
+export SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib
+
+die() {
+	echo "github: $*" >&2
+	exit 1
+}
+# The browser steps need a terminal to show gh's one-time code and wait for Enter.
+need_terminal() {
+	(: </dev/tty) 2>/dev/null || die "gh needs a terminal for the browser step; run this from one (see the top of this script)"
+}
+# Hash of each Secure Enclave key labelled $label (with -t ssh: its SSH fingerprint).
+enclave_keys() { /usr/sbin/sc_auth list-ctk-identities "$@" | awk -v l="$label" '$1 == "p-256-ne" && $4 == l {print $2}'; }
+fingerprint() { /usr/bin/ssh-keygen -lf "$1" 2>/dev/null | awk '{print $2}' || true; }
+# The account's public keys of one kind (keys or ssh_signing_keys), as "type key" lines.
+# Public API, so it works before gh is signed in.
+github_keys() { /usr/bin/curl -fsSL "https://api.github.com/users/$user/$1" | "$jq" -r '.[].key' | awk '{print $1, $2}'; }
+gh_scopes() { "$gh" auth status --hostname github.com --json hosts --jq '.hosts[][0].scopes'; }
+has_scope() {
+	case ", $(gh_scopes), " in *", $1, "*) return 0 ;; esac
+	return 1
+}
+
+[ -e "$SSH_SK_PROVIDER" ] || die "$SSH_SK_PROVIDER is missing; this needs macOS 26 or later"
+[ -e "$HOME/.gitconfig" ] || die "$HOME/.gitconfig is missing; gh would write its Git settings into the managed ~/.config/git/config"
+
+# --- This Mac's key, in the Secure Enclave
+# "-k p-256-ne": non-exportable P-256, the only kind ssh can use. "-t none": no Touch ID,
+# so agents can use it. sc_auth can report success when it failed, hence the check and retry.
+hash=$(enclave_keys)
+for _ in 1 2; do
+	[ -z "$hash" ] || break
+	/usr/sbin/sc_auth create-ctk-identity -l "$label" -k p-256-ne -t none </dev/null || true
+	hash=$(enclave_keys)
+	[ -z "$hash" ] || echo "Made this Mac's key in the Secure Enclave ($label)"
+done
+[ -n "$hash" ] || die "couldn't make a key in the Secure Enclave (is the screen unlocked?)"
+[ "$(grep -c . <<<"$hash")" -eq 1 ] ||
+	die "several Secure Enclave keys are labelled $label; keep one (sc_auth list-ctk-identities, then sc_auth delete-ctk-identity -h <hash>)"
+
+# ssh-keygen -K writes the key's reference (and .pub) into the current folder. The askpass
+# variables answer its PIN prompt with nothing, as there's no PIN.
+want=$(enclave_keys -t ssh)
+if [ ! -f "$key" ] || [ "$(fingerprint "$key.pub")" != "$want" ]; then
+	mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+	tmp=$(mktemp -d)
+	out=$(cd "$tmp" && KEYCHAIN_CERTIFICATES="$hash" SSH_ASKPASS=/usr/bin/true SSH_ASKPASS_REQUIRE=force \
+		/usr/bin/ssh-keygen -K -N "" </dev/null 2>&1) || true
+	written="$tmp/id_ecdsa_sk_rk_$label"
+	if [ "$(fingerprint "$written.pub")" != "$want" ]; then
+		rm -rf "$tmp"
+		die "couldn't write $key. ssh-keygen said: $out"
+	fi
+	mv "$written" "$key" && chmod 600 "$key"
+	mv "$written.pub" "$key.pub" && chmod 644 "$key.pub"
+	rm -rf "$tmp"
+	echo "Wrote $key"
+fi
+key_id=$(awk '{print $1, $2}' "$key.pub")
+
+# --- Is it on GitHub, for both uses?
+auth_keys=$(github_keys keys)
+signing_keys=$(github_keys ssh_signing_keys)
+need_auth=$(grep -qxF "$key_id" <<<"$auth_keys" || echo yes)
+need_signing=$(grep -qxF "$key_id" <<<"$signing_keys" || echo yes)
+
+# --- gh, signed in with expiring tokens
+# "--skip-ssh-key": the next step adds the key, for both uses. The key scopes are asked for
+# now when they're needed, to save a browser approval.
+"$gh" config set expiring_credentials enabled
+if ! "$gh" auth status --hostname github.com >/dev/null 2>&1; then
+	need_terminal
+	want_scopes=$scopes
+	[ -z "$need_auth$need_signing" ] || want_scopes="$scopes,$key_scopes"
+	echo
+	echo "Signing gh in to GitHub as $user (in your browser; the one-time code is on your clipboard)"
+	"$gh" auth login --hostname github.com --web --clipboard --git-protocol ssh --skip-ssh-key \
+		--expiring --scopes "$want_scopes" </dev/tty
+fi
+login=$("$gh" api user --jq .login)
+[ "$login" = "$user" ] || die "gh is signed in as $login, not $user"
+if ! has_scope delete_repo; then
+	need_terminal
+	echo "gh needs its delete_repo scope back (in your browser)"
+	"$gh" auth refresh --hostname github.com --clipboard --scopes "$scopes" </dev/tty
+fi
+
+# --- Add this Mac's key to GitHub, then give the key scopes back
+if [ -n "$need_auth$need_signing" ]; then
+	title="Secure Enclave ($(/usr/sbin/scutil --get ComputerName))"
+	echo
+	echo "Adding this Mac's key to GitHub as \"$title\""
+	if ! has_scope write:public_key || ! has_scope write:ssh_signing_key; then
+		need_terminal
+		echo "gh needs permission to add keys (in your browser)"
+		"$gh" auth refresh --hostname github.com --clipboard --scopes "$key_scopes" </dev/tty
+	fi
+	failed=
+	[ -z "$need_auth" ] || "$gh" ssh-key add "$key.pub" --type authentication --title "$title" || failed=1
+	[ -z "$need_signing" ] || "$gh" ssh-key add "$key.pub" --type signing --title "$title" || failed=1
+	need_terminal
+	echo "gh is giving back its permission to add keys (in your browser)"
+	"$gh" auth refresh --hostname github.com --clipboard --remove-scopes "$key_scopes" </dev/tty
+	[ -z "$failed" ] || die "adding the key to GitHub failed"
+
+	echo
+	echo "On the page that opens: keep both \"$title\" keys (this Mac's), delete keys you no"
+	echo "longer use (such as old Macs'), and check \"Flag unsigned commits as unverified\" is on."
+	/usr/bin/open https://github.com/settings/keys
+fi
+
+# --- gh answers Git's HTTPS requests for GitHub, refreshing its expiring token
+# (writes ~/.gitconfig, the machine-local file)
+helpers=$("$git" config --global --get-all credential.https://github.com.helper || true)
+if ! grep -q 'gh auth git-credential' <<<"$helpers"; then
+	"$gh" auth setup-git --hostname github.com
+	echo "gh now answers Git's HTTPS requests for github.com"
+fi
+
+# --- allowed_signers: every signing key on the account, from all Macs, so that
+# `git log --show-signature` reports "Good signature"
+email=$("$git" config --file "$HOME/.config/git/config" user.email)
+allowed=$(
+	echo "# Written by the dotfiles' GitHub script from GitHub's list of your signing keys"
+	github_keys ssh_signing_keys | awk -v e="$email" 'NF {print e " namespaces=\"git\" " $1 " " $2}'
+)
+if ! printf '%s\n' "$allowed" | cmp -s - "$signers"; then
+	printf '%s\n' "$allowed" >"$signers"
+	echo "Wrote $signers"
+fi
+
+# --- Check: GitHub accepts the key, and it signs
+out=$(/usr/bin/ssh -T git@github.com 2>&1 || true)
+case $out in
+*"successfully authenticated"*) ;;
+*) die "ssh -T git@github.com failed: $out" ;;
+esac
+tmp=$(mktemp)
+echo test >"$tmp"
+/usr/bin/ssh-keygen -Y sign -f "$key" -n git "$tmp" >/dev/null 2>&1 || die "signing with $key failed"
+rm -f "$tmp" "$tmp.sig"
+echo "GitHub access is set up: SSH, signing and gh"
+{{ end -}}

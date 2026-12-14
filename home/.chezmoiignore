@@ -1,0 +1,10 @@
+{{- /* Targets to skip on some machines. https://www.chezmoi.io/reference/special-files/chezmoiignore/ */ -}}
+{{ if ne .chezmoi.os "darwin" }}
+# Mac-only apps
+.config/ghostty
+Library
+# GitHub access with the Mac's Secure Enclave key (docs/github.md)
+.ssh
+.config/git/config-macos
+.config/git/ssh-sign
+{{ end }}

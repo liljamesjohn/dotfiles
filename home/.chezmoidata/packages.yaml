@@ -1,0 +1,31 @@
+# Homebrew formulae installed by .chezmoiscripts/run_onchange_after_20-install-packages.sh.tmpl
+packages:
+  # Both OSes
+  common:
+    - bash-completion@2
+    - fd
+    - fzf
+    - gh
+    - git
+    - jq
+    - mise
+    - pnpm
+    - ripgrep
+    - shellcheck
+    - shfmt
+    - starship
+    - tmux
+    - yq
+  # macOS only: GNU tools, put ahead of the BSD ones on PATH by ~/.bashrc
+  darwin:
+    - coreutils
+    - curl-impersonate # browser-like fetches for pi-web-access (no Linux build)
+    - findutils
+    - gawk
+    - gnu-sed
+    - gnu-tar
+    - grep
+  # macOS only: applications (Homebrew casks). brew bundle adopts an already-installed copy.
+  darwin_casks:
+    - ghostty
+    - tailscale-app # docs/tailscale.md; its installer asks for your password

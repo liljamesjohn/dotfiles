@@ -1,0 +1,130 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# macOS preferences, written with `defaults`. chezmoi runs this again whenever it changes.
+# Removing a line doesn't revert it: run `defaults delete <domain> <key>`.
+# Keyboard, trackpad and window settings apply after logging out and back in.
+# Settings `defaults` can't make: docs/macos.md.
+# Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+# An open System Settings can save its old values over these when it closes.
+osascript -e 'tell application "System Settings" to quit' 2>/dev/null || true
+
+# Folders: where code lives, and where screenshots go (both in Finder's sidebar).
+mkdir -p "$HOME/Developer" "$HOME/Pictures/Screenshots"
+
+# --- Finder
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool false
+defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool false
+# New windows open the home folder
+defaults write com.apple.finder NewWindowTarget -string PfHm
+defaults write com.apple.finder NewWindowTargetPath -string "file://$HOME/"
+# Empty the Bin's items after 30 days
+defaults write com.apple.finder FXRemoveOldTrashItems -bool true
+defaults write com.apple.finder _FXSortFoldersFirst -bool true
+defaults write com.apple.finder AppleShowAllFiles -bool true
+defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder ShowStatusBar -bool true
+# List view
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+defaults write com.apple.finder RecentsArrangeGroupViewBy -string None
+# List view calculates folder sizes. A nested key, so through the preferences system
+# (export, edit, import), not by editing the plist file. Skipped until Finder has saved
+# its list view settings once.
+tmp=$(mktemp)
+defaults export com.apple.finder "$tmp"
+if plutil -replace StandardViewSettings.ExtendedListViewSettingsV2.calculateAllSizes -bool true "$tmp" 2>/dev/null; then
+	defaults import com.apple.finder "$tmp"
+fi
+rm -f "$tmp"
+chflags nohidden "$HOME/Library"
+
+# --- No .DS_Store files on network or USB drives
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+
+# --- Every app
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+# Expanded save and print dialogs (newer apps read the "2" keys)
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode2 -bool true
+defaults write NSGlobalDomain PMPrintingExpandedStateForPrint -bool true
+defaults write NSGlobalDomain PMPrintingExpandedStateForPrint2 -bool true
+defaults write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
+# Windows: double-clicking the title bar fills the screen; Ctrl+Cmd+drag moves a window
+defaults write NSGlobalDomain AppleActionOnDoubleClick -string Fill
+defaults write NSGlobalDomain NSWindowShouldDragOnGesture -bool true
+# Don't reopen windows when an app launches
+defaults write NSGlobalDomain NSQuitAlwaysKeepsWindows -bool false
+defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false
+defaults write NSGlobalDomain NSWindowResizeTime -float 0.001
+defaults write NSGlobalDomain NSMenuEnableActionImages -bool false
+# Keyboard: fast repeat (decimals, as System Settings stores them), repeat instead of the
+# accent menu, Tab reaches all controls, no automatic text changes
+defaults write NSGlobalDomain KeyRepeat -float 2
+defaults write NSGlobalDomain InitialKeyRepeat -float 15
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+# Trackpad: tap to click (also at the login screen), no "natural" scrolling
+defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
+defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
+defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
+# Dark mode
+defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+defaults write NSGlobalDomain AppleInterfaceStyleSwitchesAutomatically -bool false
+
+# --- Dock: hide at once, small icons, only running apps
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock autohide-delay -float 0
+defaults write com.apple.dock autohide-time-modifier -float 0.3
+defaults write com.apple.dock tilesize -int 36
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock static-only -bool true
+defaults write com.apple.dock launchanim -bool false
+# Don't reorder Spaces by recent use
+defaults write com.apple.dock mru-spaces -bool false
+defaults write com.apple.dock minimize-to-application -bool true
+defaults write com.apple.dock expose-group-apps -bool true
+
+# --- Window manager: clicking the wallpaper doesn't hide windows; no gaps between tiles
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+
+# --- Globe (fn) key alone does nothing
+defaults write com.apple.HIToolbox AppleFnUsageType -int 0
+
+# --- Screenshots: no shadow, saved to ~/Pictures/Screenshots
+defaults write com.apple.screencapture disable-shadow -bool true
+defaults write com.apple.screencapture location-screenshot -string "$HOME/Pictures/Screenshots"
+defaults write com.apple.screencapture location-screenrecording -string "$HOME/Pictures/Screenshots"
+
+# --- TextEdit: plain text, UTF-8
+defaults write com.apple.TextEdit RichText -int 0
+defaults write com.apple.TextEdit PlainTextEncoding -int 4
+defaults write com.apple.TextEdit PlainTextEncodingForWrite -int 4
+
+# --- Activity Monitor: all processes, by CPU, descending
+defaults write com.apple.ActivityMonitor ShowCategory -int 0
+defaults write com.apple.ActivityMonitor SortColumn -string CPUUsage
+defaults write com.apple.ActivityMonitor SortDirection -int 0
+
+# --- Time Machine doesn't offer new disks for backup
+defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
+
+# --- This Mac only: battery percentage in the menu bar; Photos doesn't open for a
+# phone or camera
+defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
+defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
+
+# Dark mode now rather than at next login (asks once for permission to control System Events)
+osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' 2>/dev/null || true
+# Restart what reads these at launch
+killall Finder Dock SystemUIServer 2>/dev/null || true
+{{ end -}}

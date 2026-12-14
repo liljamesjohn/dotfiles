@@ -1,0 +1,53 @@
+# Ghostty config (managed by chezmoi), Ghostty 1.4+. Only deviations from the defaults.
+# Reference: https://ghostty.org/docs/config/reference, or ghostty +show-config --default --docs
+# Note: ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty, if present,
+# loads after this file and overrides it.
+
+# Font: Ghostty's built-in JetBrains Mono; ss01 gives the "classic" letter shapes.
+font-feature = ss01
+adjust-cell-height = 10%
+alpha-blending = linear-corrected
+
+# Colours. Mocha's Crust (#11111b) darkened, same blue tint. No light theme: macOS is
+# always in dark mode.
+theme = Catppuccin Mocha
+background = 070711
+minimum-contrast = 1.1
+
+# Window
+macos-titlebar-style = tabs
+background-opacity = 0.9
+background-blur = macos-glass-regular
+# Also cells with their own background colour (e.g. pi's panels)
+background-opacity-cells = true
+window-padding-x = 10
+window-padding-y = 10
+window-padding-balance = true
+unfocused-split-opacity = 0.75
+# Restore windows, tabs, splits and their folders after quitting (not running programs).
+window-save-state = always
+# Cmd+Z undoes closing a terminal for 30 s; its program keeps running until then.
+undo-timeout = 30s
+
+# Input
+cursor-style-blink = false
+mouse-hide-while-typing = true
+copy-on-select = clipboard
+# Right Option acts as Alt (pi's Alt+Enter, Alt shortcuts); left Option keeps typing
+# special characters (such as # on some layouts).
+macos-option-as-alt = right
+
+# Shell integration: keep Ghostty's terminfo under sudo; with plain `ssh` to hosts that
+# lack it, use xterm-256color and forward COLORTERM (Tailscale SSH bypasses this;
+# ~/.bashrc handles the dotfiles' servers).
+shell-integration-features = sudo,ssh-env
+
+# Notify (bell and notification) when a command of 30 s or more finishes in a terminal
+# you are not looking at.
+notify-on-command-finish = unfocused
+notify-on-command-finish-after = 30s
+notify-on-command-finish-action = bell,notify
+
+# Download updates in the background and offer to install them.
+auto-update = download
+auto-update-channel = stable

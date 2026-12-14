@@ -1,0 +1,30 @@
+# Git settings for macOS only (managed by chezmoi), included at the end of ~/.config/git/config.
+# Signing and GitHub access: docs/github.md
+
+# Sign every commit and tag with this Mac's Secure Enclave key. It needs no approval, so
+# agents can commit unattended. signingKey is a reference to the key, not a secret.
+[user]
+	signingKey = ~/.ssh/id_ecdsa_sk_github
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = ~/.config/git/ssh-sign
+	# Every signing key on the GitHub account, so `git log --show-signature` says "Good";
+	# written by .chezmoiscripts/run_onchange_after_60-github.sh.tmpl
+	allowedSignersFile = ~/.config/git/allowed_signers
+[commit]
+	gpgSign = true
+[tag]
+	# Also makes `git tag <name>` an annotated tag, which needs a message (-m)
+	gpgSign = true
+
+[core]
+	# Apple's ssh, which the Secure Enclave provider is built for
+	sshCommand = /usr/bin/ssh
+
+# My own repos always over SSH. Other GitHub repos fetch over HTTPS (gh answers for
+# private ones) and push over SSH.
+[url "git@github.com:{{ .github.user }}/"]
+	insteadOf = https://github.com/{{ .github.user }}/
+[url "git@github.com:"]
+	pushInsteadOf = https://github.com/

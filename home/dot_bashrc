@@ -1,0 +1,94 @@
+# ~/.bashrc: read by interactive shells, by login shells via ~/.bash_profile,
+# and by pi before every agent command (shellCommandPrefix in ~/.config/pi/agent/settings.json).
+
+# Requires bash 5+ (Homebrew); anything older skips this file.
+[ "${BASH_VERSINFO[0]:-0}" -ge 5 ] || return 0
+
+# --- Environment: every shell. Keep it fast and silent: no subprocesses, no output.
+
+# Standard XDG base directories on both OSes, so Git, mise, pnpm and others find
+# their files in the same place everywhere. https://specifications.freedesktop.org/basedir-spec/
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state"
+export XDG_CACHE_HOME="$HOME/.cache"
+
+# Editor for programs that open one (pi's Ctrl+G, crontab -e, git for you; agents get
+# GIT_EDITOR=true from pi's settings instead).
+export EDITOR=vim
+export VISUAL=vim
+
+# less: case-insensitive search, colours, quit when the output fits one screen, search as
+# you type. Setting LESS replaces git's default (FRX), hence R and F here.
+export LESS="-iRF --incsearch"
+
+# Ask command-line tools that support it not to send telemetry.
+export DO_NOT_TRACK=1
+
+case $OSTYPE in
+darwin*) export HOMEBREW_PREFIX=/opt/homebrew ;;
+*) export HOMEBREW_PREFIX=/home/linuxbrew/.linuxbrew ;;
+esac
+
+# pnpm's home: global packages in $PNPM_HOME/bin, store in $PNPM_HOME/store. https://pnpm.io/settings/store
+export PNPM_HOME="$XDG_DATA_HOME/pnpm"
+
+# Move $1 to the front of PATH, removing any later copy. macOS's path_helper
+# (/etc/profile) reorders PATH in nested login shells, so "skip if present" is not enough.
+_path_prepend() {
+	local p=":$PATH:"
+	p=${p//":$1:"/:}
+	p=${p#:}
+	p=${p%:}
+	PATH="$1${p:+:$p}"
+}
+
+# Prepended in reverse order of priority: the last one wins.
+_path_prepend "$HOMEBREW_PREFIX/sbin"
+_path_prepend "$HOMEBREW_PREFIX/bin"
+if [[ $OSTYPE == darwin* ]]; then
+	# GNU tools ahead of macOS's BSD ones, so commands behave the same on both OSes.
+	for _formula in coreutils findutils gawk gnu-sed gnu-tar grep; do
+		[[ -d $HOMEBREW_PREFIX/opt/$_formula/libexec/gnubin ]] &&
+			_path_prepend "$HOMEBREW_PREFIX/opt/$_formula/libexec/gnubin"
+	done
+	unset _formula
+fi
+_path_prepend "$PNPM_HOME/bin"
+# mise shims pick the tool version for the current directory on every call.
+# https://mise.jdx.dev/dev-tools/shims.html
+_path_prepend "$XDG_DATA_HOME/mise/shims"
+_path_prepend "$HOME/.local/bin"
+export PATH
+unset -f _path_prepend
+
+# pi's agent directory (default ~/.pi/agent), at its XDG location. Applies to every pi
+# started from a shell. https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md
+export PI_CODING_AGENT_DIR="$XDG_CONFIG_HOME/pi/agent"
+# Sessions are state, not config (default: inside the agent directory).
+export PI_CODING_AGENT_SESSION_DIR="$XDG_STATE_HOME/pi/sessions"
+
+# --- Interactive only below.
+[[ $- == *i* ]] || return 0
+
+# A terminal type this machine doesn't know breaks tmux and other full-screen programs:
+# Ghostty's xterm-ghostty is in neither Ubuntu's nor Homebrew's terminfo. Fall back to a
+# generic type; tmux still detects Ghostty's features by querying the terminal.
+infocmp "$TERM" >/dev/null 2>&1 || export TERM=xterm-256color
+
+HISTSIZE=100000
+HISTFILESIZE=100000
+HISTCONTROL=ignoreboth
+HISTTIMEFORMAT='%F %T '
+shopt -s histappend checkwinsize globstar
+
+# https://formulae.brew.sh/formula/bash-completion@2
+# shellcheck source=/dev/null
+[[ -r $HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh ]] &&
+	. "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh"
+
+# https://junegunn.github.io/fzf/shell-integration/
+command -v fzf >/dev/null && eval "$(fzf --bash)"
+
+# https://starship.rs/guide/
+command -v starship >/dev/null && eval "$(starship init bash)"

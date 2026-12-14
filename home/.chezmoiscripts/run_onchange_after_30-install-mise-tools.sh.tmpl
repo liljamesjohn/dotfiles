@@ -1,0 +1,18 @@
+#!/bin/bash
+# Install the tools in ~/.config/mise/config.toml (and create their shims).
+# chezmoi runs this again whenever that file changes:
+# config hash {{ include "dot_config/mise/config.toml" | sha256sum }}
+# Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+# Same folders as ~/.bashrc, in case this runs before that file is in use.
+export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
+
+{{ if eq .chezmoi.os "darwin" -}}
+mise=/opt/homebrew/bin/mise
+{{- else -}}
+mise=/home/linuxbrew/.linuxbrew/bin/mise
+{{- end }}
+
+"$mise" install

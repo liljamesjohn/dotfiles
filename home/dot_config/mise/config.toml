@@ -1,0 +1,15 @@
+# Global mise config (managed by chezmoi): https://mise.jdx.dev/configuration.html
+# Tools run through mise's shims (on PATH via ~/.bashrc), which pick the version
+# for the current directory on every call: no shell hooks, so agents get it too.
+
+[tools]
+# Active LTS. Bump to 27 once it reaches LTS (2027-10).
+node = "26"
+# pi coding agent. Its launcher is pinned to Node 26, so a project's Node pin cannot
+# break pi, while commands pi runs still get the project's Node.
+# https://mise.jdx.dev/dev-tools/backends/npm.html
+"npm:@earendil-works/pi-coding-agent" = { version = "latest", node = "26" }
+
+[settings]
+# Honour .node-version, .nvmrc and package.json devEngines.runtime in projects.
+idiomatic_version_file_enable_tools = ["node"]
