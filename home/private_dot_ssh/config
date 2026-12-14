@@ -3,6 +3,26 @@
 # first, and for each option ssh keeps the first value it finds.
 Include config.local
 
+# Tailnet devices by MagicDNS name (<device>.<tailnet>.ts.net), such as servers running
+# Tailscale SSH; also VS Code's Remote-SSH (it runs this ssh). Host keys come only from
+# Tailscale (tailscale-known-hosts), so a rebuilt server's new key is trusted at once and
+# any other key is refused. Give the remote user: ssh <user>@<device>.<tailnet>.ts.net
+Host *.ts.net
+	# Through /bin/sh: ssh expands %d (home) in arguments, not in the program path
+	KnownHostsCommand /bin/sh %d/.ssh/tailscale-known-hosts %H
+	UserKnownHostsFile /dev/null
+	GlobalKnownHostsFile /dev/null
+	StrictHostKeyChecking yes
+	UpdateHostKeys no
+	# Never wait for input, so agents and editors fail instead of hanging
+	BatchMode yes
+	# The server never reaches back to this Mac
+	ForwardAgent no
+	# Notice a dropped connection within a minute
+	ServerAliveInterval 15
+	ServerAliveCountMax 4
+	ConnectTimeout 15
+
 # GitHub, with this Mac's Secure Enclave key (docs/github.md)
 Host github.com
 	User git

@@ -29,3 +29,4 @@ packages:
   darwin_casks:
     - ghostty
     - tailscale-app # docs/tailscale.md; its installer asks for your password
+    - visual-studio-code # updates itself; brew only installs it

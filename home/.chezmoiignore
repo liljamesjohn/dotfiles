@@ -7,4 +7,6 @@ Library
 .ssh
 .config/git/config-macos
 .config/git/ssh-sign
+# Checks VS Code's Remote-SSH from this Mac
+.local/bin/vscode-ssh-check
 {{ end }}

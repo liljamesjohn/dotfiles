@@ -2,10 +2,13 @@
 #!/bin/bash
 # Install the VS Code extensions this Mac doesn't have yet. chezmoi runs this again
 # whenever the list changes. Only installs: remove one with `code --uninstall-extension <id>`.
-# VS Code updates them itself. Must stay compatible with macOS's /bin/bash 3.2.
+# VS Code updates them itself. VS Code comes from the visual-studio-code cask (packages.yaml),
+# installed earlier in the same apply. Extensions for SSH hosts: remote.SSH.defaultExtensions
+# in the VS Code settings. Must stay compatible with macOS's /bin/bash 3.2.
 set -euo pipefail
 
 extensions="
+ms-vscode-remote.remote-ssh
 catppuccin.catppuccin-vsc
 catppuccin.catppuccin-vsc-icons
 timonwong.shellcheck

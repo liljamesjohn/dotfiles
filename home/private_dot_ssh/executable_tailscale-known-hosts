@@ -1,0 +1,9 @@
+#!/bin/sh
+# KnownHostsCommand for *.ts.net hosts (~/.ssh/config): prints the SSH host keys Tailscale
+# advertises for the tailnet device named $1 (its MagicDNS name), in known_hosts format.
+# Prints nothing for an unknown device, so ssh refuses it. Same source `tailscale ssh` uses:
+# https://github.com/tailscale/tailscale/blob/main/cmd/tailscale/cli/ssh.go
+host=${1%.}
+/usr/local/bin/tailscale status --json |
+	/usr/bin/jq -r --arg h "$host" \
+		'.Peer[]? | select((.DNSName | rtrimstr(".")) == $h) | .sshHostKeys[]? | "\($h) \(.)"'

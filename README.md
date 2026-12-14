@@ -10,7 +10,7 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `.gitignore`: keeps macOS's `.DS_Store` files out of the repo
 - `home/.chezmoi.toml.tmpl`: saves the source directory in chezmoi's config, so a clone outside chezmoi's default location keeps working
 - `home/.chezmoiscripts/run_onchange_before_10-install-bash.sh`: installs Homebrew (if missing) and `bash`, then sets it as the login shell
-- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise, pnpm and tmux), plus GNU tools, curl-impersonate and the Ghostty and Tailscale apps (casks) on macOS
+- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise, pnpm and tmux), plus GNU tools, curl-impersonate and the Ghostty, Tailscale and VS Code apps (casks) on macOS
 - `home/.chezmoiscripts/run_onchange_after_20-install-packages.sh.tmpl`: installs that list with `brew bundle`; reruns when the list changes
 - `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh.tmpl`: macOS preferences (Finder, Dock, keyboard, trackpad, dark mode, screenshots, and more) and the `~/Developer` and `~/Pictures/Screenshots` folders; reruns when it changes
 - `home/dot_config/mise/config.toml`: global [mise](https://mise.jdx.dev/) tools (Node.js 26 LTS, and the latest [pi](https://github.com/earendil-works/pi) running on Node 26); projects' `.node-version`, `.nvmrc` and `devEngines.runtime` override it
@@ -22,8 +22,8 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `home/dot_config/private_pi/private_agent/web-search.json.tmpl`: pi-web-access settings: keyless providers only (search: Exa MCP, Parallel MCP, Keenable, DuckDuckGo, enforced by `webSearch.allowedProviders`; fetch: HTTP, Parallel MCP, Jina Reader), with curl-impersonate fetches on macOS
 - `home/dot_config/tmux/tmux.conf`: tmux settings for pi and agents (extended keys, OSC 52 clipboard, focus events, 50,000-line scrollback, wide detached sessions); no plugins
 - `home/dot_config/ghostty/config.ghostty`: Ghostty settings (macOS only): your look (Catppuccin Mocha, JetBrains Mono ss01, translucent window), right Option as Alt, command-finished notifications, window restore, longer undo of closed terminals, background updates
-- `home/private_Library/Application Support/Code/User/modify_settings.json` (`private_` keeps `~/Library` readable only by you): VS Code settings (macOS): Catppuccin Mocha and JetBrains Mono like Ghostty, no telemetry or AI features, tidy saves; sets only these keys and keeps the rest
-- `home/.chezmoiscripts/run_onchange_after_50-vscode-extensions.sh.tmpl`: installs missing VS Code extensions (macOS; skipped when VS Code isn't installed)
+- `home/private_Library/Application Support/Code/User/modify_settings.json` (`private_` keeps `~/Library` readable only by you): VS Code settings (macOS): Catppuccin Mocha and JetBrains Mono like Ghostty, no telemetry or AI features, tidy saves, Remote-SSH settings (see [VS Code on a remote host](#vs-code-on-a-remote-host)); sets only these keys and keeps the rest
+- `home/.chezmoiscripts/run_onchange_after_50-vscode-extensions.sh.tmpl`: installs missing VS Code extensions, Remote-SSH included (macOS; skipped when VS Code isn't installed)
 - `home/.chezmoiignore`: skips Mac-only files (Ghostty, `~/Library`) on Linux
 - `home/dot_config/starship.toml`: a minimal [Starship](https://starship.rs/) prompt that needs no special font
 - `home/dot_config/private_pi/private_agent/modify_settings.json`: manages selected pi settings (see [pi](#pi)), keeping all other keys. pi's agent directory is `~/.config/pi/agent` (set by `PI_CODING_AGENT_DIR` in `~/.bashrc`), so start pi from a shell
@@ -33,7 +33,8 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `home/dot_config/git/ignore`: global ignore rules (OS clutter, local `.env` files)
 - `home/dot_config/git/attributes`: built-in diff drivers, so diff hunk headers name the enclosing function
 - `home/dot_config/git/config-macos.tmpl` and `home/dot_config/git/executable_ssh-sign`: macOS only, included by the shared config: every commit and tag signed with the Mac's Secure Enclave key; my repos over SSH, and every push to GitHub too
-- `home/private_dot_ssh/config` and `home/private_dot_ssh/known_hosts_github`: macOS only: SSH to GitHub with the Secure Enclave key, never prompting, against GitHub's pinned host keys; hosts for one Mac go in the unmanaged `~/.ssh/config.local`
+- `home/private_dot_ssh/config` and `home/private_dot_ssh/known_hosts_github`: macOS only: SSH to GitHub with the Secure Enclave key, never prompting, against GitHub's pinned host keys; tailnet devices (`*.ts.net`) without prompts, with host keys from Tailscale (`home/private_dot_ssh/executable_tailscale-known-hosts`); hosts for one Mac go in the unmanaged `~/.ssh/config.local`
+- `home/dot_local/bin/executable_vscode-ssh-check`: macOS only: checks VS Code's Remote-SSH to a tailnet host end to end ([VS Code on a remote host](#vs-code-on-a-remote-host))
 - `home/.chezmoiscripts/run_onchange_after_60-github.sh.tmpl`: macOS only: makes the Mac's Secure Enclave key, signs `gh` in (expiring tokens), adds the key to GitHub for SSH and signing, makes `gh` Git's HTTPS helper, and writes `~/.config/git/allowed_signers` ([docs/github.md](docs/github.md))
 
 ## Set up
@@ -122,6 +123,21 @@ cd ~/project && pi
 - After a reboot or a lost tmux session: `cd ~/project && pi --continue`.
 - One-off scripted tasks: `tailscale ssh <user>@<host> 'cd ~/project && timeout 30m pi -p "..."'`. The `timeout` guards against pi not exiting while an MCP server is connected ([pi#12238](https://github.com/earendil-works/pi/issues/12238)).
 - In tmux, Shift+Enter should insert a new line and Enter should submit. If not, see [pi's tmux guide](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/tmux.md).
+
+## VS Code on a remote host
+
+VS Code's [Remote-SSH](https://code.visualstudio.com/docs/remote/ssh) opens folders on any tailnet device running Tailscale SSH (or another SSH server): the editor runs here, files, terminals and workspace extensions on the host.
+
+- Connect with the device's full MagicDNS name and the remote user: `code --remote ssh-remote+<user>@<device>.<tailnet>.ts.net /home/<user>`, or **Remote-SSH: Connect to Host...** with the same `<user>@<host>`. VS Code installs its server on the host on first use, and again after each VS Code update or server rebuild.
+- No prompts: `~/.ssh/config` takes host keys for `*.ts.net` only from Tailscale (`tailscale status --json`, as `tailscale ssh` does), so a rebuilt server's new key is accepted and any other refused, and `BatchMode` makes ssh fail rather than ask. Agents use the same: `ssh <user>@<host> <command>`.
+- Settings: Apple's ssh; the remote OS is detected (no platform prompt); TCP forwarding; no agent forwarding; no GitHub sign-in or Git credential prompts through VS Code, so no credentials reach the host; `remote.SSH.defaultExtensions` installs the workspace extensions on every host.
+- Long-running work (pi included) belongs in tmux on the host: a dropped connection or a Tailscale update restarts VS Code's connection, which reconnects by itself.
+
+Check, end to end (opens and closes a separate VS Code window; your windows are untouched):
+
+```sh
+vscode-ssh-check <user>@<device>.<tailnet>.ts.net   # ends with: OK: VS Code ... opens ...
+```
 
 ## tmux
 

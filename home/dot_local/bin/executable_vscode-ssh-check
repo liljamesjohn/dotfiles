@@ -1,0 +1,166 @@
+#!/bin/bash
+# vscode-ssh-check <user>@<device>.<tailnet>.ts.net [remote-folder]
+#
+# Checks, end to end and without prompts, that VS Code on this Mac can open a folder on
+# an SSH host through Remote-SSH: this Mac's tools, the host key from Tailscale, ssh, the
+# host's requirements, then a real connection from a separate VS Code instance (its own
+# temporary user data folder, a copy of your settings, your extensions), so your open
+# windows are untouched. Safe to repeat; the VS Code Server it installs stays for reuse.
+# Exits 0 when everything works; otherwise names the failing step (and shows the
+# Remote-SSH log when the connection fails).
+# Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+target=${1:-}
+folder=${2:-}
+case $target in
+*@*.ts.net) ;;
+*)
+	echo "usage: vscode-ssh-check <user>@<device>.<tailnet>.ts.net [remote-folder]" >&2
+	exit 2
+	;;
+esac
+host=${target#*@}
+
+ssh=/usr/bin/ssh
+tailscale=/usr/local/bin/tailscale
+jq=/usr/bin/jq
+settings="$HOME/Library/Application Support/Code/User/settings.json"
+timeout=240 # seconds for VS Code to install the server and start the extensions
+
+step() { printf '==> %s\n' "$*"; }
+die() {
+	printf 'vscode-ssh-check: FAIL: %s\n' "$*" >&2
+	exit 1
+}
+remote() { "$ssh" "$target" "$@"; }
+
+# --- 1. This Mac
+step "This Mac: VS Code, Remote-SSH, Tailscale"
+code=$(command -v code || true)
+app_code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+[ -n "$code" ] || [ ! -x "$app_code" ] || code=$app_code
+[ -n "$code" ] || die "VS Code is not installed (the visual-studio-code cask; run chezmoi apply)"
+grep -qix ms-vscode-remote.remote-ssh <<<"$("$code" --list-extensions)" ||
+	die "the Remote-SSH extension is missing: $code --install-extension ms-vscode-remote.remote-ssh"
+version=$("$code" --version | sed -n 1p)
+commit=$("$code" --version | sed -n 2p)
+[ -x "$tailscale" ] || die "$tailscale is missing (docs/tailscale.md)"
+state=$("$tailscale" status --json | "$jq" -r .BackendState) || die "tailscale status failed"
+[ "$state" = Running ] || die "Tailscale is not connected (state: $state)"
+[ -f "$settings" ] || die "$settings is missing; run chezmoi apply"
+echo "    VS Code $version ($commit)"
+
+# --- 2. Host key, from Tailscale
+step "Host key for $host, from Tailscale"
+keys=$("$HOME/.ssh/tailscale-known-hosts" "$host")
+[ -n "$keys" ] ||
+	die "Tailscale knows no SSH host key for $host: not in the tailnet, offline, or Tailscale SSH is off"
+echo "    $(grep -c . <<<"$keys") key(s)"
+
+# --- 3. ssh, without prompts
+step "ssh $target"
+# shellcheck disable=SC2016 # expands on the host
+info=$(remote 'printf "%s\n" "$HOME"; uname -m; getconf GNU_LIBC_VERSION
+	for c in bash tar curl; do command -v "$c" >/dev/null || echo "missing $c"; done' 2>&1) ||
+	die "ssh $target failed: $info"
+home=$(sed -n 1p <<<"$info")
+arch=$(sed -n 2p <<<"$info")
+glibc=$(sed -n 3p <<<"$info")
+echo "    home $home, $arch, $glibc"
+
+# --- 4. The host can run and download the VS Code Server
+step "Host requirements (https://code.visualstudio.com/docs/remote/faq)"
+missing=$(grep '^missing ' <<<"$info" || true)
+[ -z "$missing" ] || die "the host lacks a command Remote-SSH needs: $missing"
+case $arch in
+x86_64) arch=x64 ;;
+aarch64) arch=arm64 ;;
+*) die "unsupported architecture: $arch" ;;
+esac
+glibc_version=${glibc#glibc }
+[ "$(printf '%s\n2.28\n' "$glibc_version" | sort -V | head -1)" = 2.28 ] ||
+	die "glibc $glibc_version is older than 2.28"
+url="https://update.code.visualstudio.com/commit:$commit/server-linux-$arch/stable"
+remote "curl -fsSIL -o /dev/null --max-time 30 '$url'" ||
+	die "the host can't download the VS Code Server ($url)"
+
+# --- 5. A real connection, from a separate VS Code instance
+folder=${folder:-$home}
+step "Opening $folder on $target in a separate VS Code instance"
+tmp=$(mktemp -d)
+ext_pid=
+cleanup() {
+	# Only what this check started: the extension host on the host, the local instance.
+	[ -z "$ext_pid" ] || remote "kill $ext_pid" 2>/dev/null || true
+	pkill -f -- "$tmp/data" 2>/dev/null || true
+	for _ in 1 2 3 4 5 6 7 8 9 10; do
+		pgrep -f -- "$tmp/data" >/dev/null || break
+		sleep 1
+	done
+	pkill -9 -f -- "$tmp/data" 2>/dev/null || true
+	rm -rf "$tmp"
+}
+trap cleanup EXIT
+mkdir -p "$tmp/data/User"
+cp "$settings" "$tmp/data/User/settings.json"
+started=$(remote 'date +%s')
+"$code" --user-data-dir "$tmp/data" --extensions-dir "$HOME/.vscode/extensions" --new-window \
+	--remote "ssh-remote+$target" "$folder" >/dev/null 2>&1
+
+# The settings' remote.SSH.defaultExtensions (one ID per line in the formatted file)
+want=$(awk '/"remote\.SSH\.defaultExtensions"/ {on = 1; next} on && /\]/ {exit}
+	on {gsub(/[",[:space:]]/, ""); if ($0 != "") print tolower($0)}' "$settings")
+
+server="$home/.vscode-server/cli/servers/Stable-$commit/server"
+show_log() {
+	log=$(find "$tmp/data/logs" -path '*remote-ssh*' -name '*.log' 2>/dev/null | head -1)
+	if [ -n "$log" ]; then
+		echo "--- Remote-SSH log (last 40 lines): $log" >&2
+		tail -40 "$log" >&2
+	else
+		echo "--- no Remote-SSH log was written" >&2
+	fi
+}
+# PID of the newest extension host of this VS Code version, if it started after the
+# launch (VS Code restarts it, e.g. after installing extensions). "[t]ype" keeps pgrep
+# from matching the shell that runs this very command.
+newest_ext_host() {
+	local found
+	found=$(remote "now=\$(date +%s); for p in \$(pgrep -u \"\$(id -u)\" -f 'Stable-$commit/server/.*[t]ype=extensionHost'); do
+		echo \"\$((now - \$(ps -o etimes= -p \$p))) \$p\"; done | sort -n | tail -1" 2>/dev/null || true)
+	[ -n "$found" ] && [ "${found%% *}" -ge "$((started - 5))" ] && echo "${found#* }"
+}
+deadline=$(($(date +%s) + timeout))
+missing_ext=$want
+while :; do
+	pid=$(newest_ext_host || true)
+	if [ -n "$pid" ]; then
+		ext_pid=$pid
+		installed=$(remote "ls '$home/.vscode-server/extensions' 2>/dev/null" | tr '[:upper:]' '[:lower:]' || true)
+		missing_ext=
+		for id in $want; do
+			grep -q "^$id-" <<<"$installed" || missing_ext="$missing_ext $id"
+		done
+		[ -n "$missing_ext" ] || break
+	fi
+	if [ "$(date +%s)" -ge "$deadline" ]; then
+		show_log
+		[ -n "$ext_pid" ] || die "no VS Code extension host started on $target within ${timeout}s"
+		die "default extensions not installed on $target within ${timeout}s:$missing_ext"
+	fi
+	sleep 5
+done
+# Still connected a little later, after any restart
+sleep 5
+ext_pid=$(newest_ext_host || true)
+if [ -z "$ext_pid" ]; then
+	show_log
+	die "the extension host on $target exited after starting"
+fi
+path=$(remote "tr '\\0' '\\n' </proc/$ext_pid/environ 2>/dev/null | sed -n 's/^PATH=//p'" || true)
+echo "    server $server"
+echo "    default extensions: $(tr '\n' ' ' <<<"$want")"
+echo "    extension host pid $ext_pid, PATH: ${path:-(not readable)}"
+
+echo "OK: VS Code $version opens $folder on $target over Remote-SSH"

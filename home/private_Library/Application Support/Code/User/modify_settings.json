@@ -8,6 +8,14 @@
   - Final newline and no trailing whitespace on save; no start page
   - ShellCheck from PATH instead of the extension's bundled copy, so the editor warns
     about what the repo's check reports
+  - Remote-SSH (https://code.visualstudio.com/docs/remote/ssh): Apple's ssh, like Git;
+    useLocalServer so it detects the remote OS instead of asking; TCP rather than socket
+    forwarding (Tailscale SSH gained socket forwarding only in 2026, tailscale#19006); no
+    agent forwarding, so a server never reaches back to this Mac; these workspace
+    extensions installed on every SSH host (themes stay local)
+  - No GitHub sign-in for Git and no Git prompts from terminals routed to VS Code, so
+    VS Code never hands GitHub credentials to a server (Git here uses SSH and gh)
+  - Check it all end to end: vscode-ssh-check <user>@<host>
   https://www.chezmoi.io/user-guide/manage-different-types-of-file/
 */ -}}
 {{- .chezmoi.stdin | default "{}" | parseJsonc
@@ -24,4 +32,11 @@
     | addValueAtPathJsonc "/files.trimTrailingWhitespace" true
     | addValueAtPathJsonc "/workbench.startupEditor" "none"
     | addValueAtPathJsonc "/shellcheck.executablePath" "shellcheck"
+    | addValueAtPathJsonc "/remote.SSH.path" "/usr/bin/ssh"
+    | addValueAtPathJsonc "/remote.SSH.useLocalServer" true
+    | addValueAtPathJsonc "/remote.SSH.remoteServerListenOnSocket" false
+    | addValueAtPathJsonc "/remote.SSH.enableAgentForwarding" false
+    | addValueAtPathJsonc "/remote.SSH.defaultExtensions" (list "timonwong.shellcheck" "mkhl.shfmt" "tamasfe.even-better-toml" "redhat.vscode-yaml" "hverlin.mise-vscode" "oxc.oxc-vscode" "yoavbls.pretty-ts-errors")
+    | addValueAtPathJsonc "/github.gitAuthentication" false
+    | addValueAtPathJsonc "/git.terminalAuthentication" false
     | formatJsonc }}
