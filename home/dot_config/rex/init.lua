@@ -40,13 +40,17 @@ rex.action{
 			path = home .. "/.config/rex/themes/catppuccin-mocha-dotfiles",
 		})
 		set("terminal.colors.contrast", true)
+		set("terminal.colors.display_p3", false) -- sRGB, like Ghostty's default
 		-- JetBrains Mono, from the font-jetbrains-mono cask (Ghostty has it built in)
 		set("terminal.typography.font", "JetBrains Mono")
 		set("terminal.typography.line_height", 10) -- like adjust-cell-height = 10%
 		set("interface.toolbar.layout", "above") -- tabs along the top
 		set("interface.pane_padding.horizontal", 10)
 		set("interface.pane_padding.vertical", 10)
-		set("interface.inactive_panes.content_opacity", 75) -- unfocused splits
+		set("interface.inactive_panes.content_opacity", 75) -- unfocused splits, in percent
+		-- Ghostty's cursor: a block that doesn't blink, whose shape programs (pi, vim) may change
+		set("terminal.cursor.style", "block")
+		set("terminal.cursor.force", false)
 		set("terminal.cursor.blink", "off")
 		set("terminal.selection.copy_on_select", true)
 		-- Right Option is Alt (pi's Alt+Enter); left Option types special characters

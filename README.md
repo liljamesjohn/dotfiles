@@ -162,7 +162,7 @@ tmux show -s extended-keys set-clipboard focus-events
 
 [Rex](https://www.superlogical.com/rex/docs) is a terminal whose sessions run on a Rex server, so they keep running when the app closes or the connection drops, and come back after the server restarts. Rex for Mac (the `rex-app` cask, which updates itself; not the `rex` formula, an unrelated Perl tool) runs its own server; on Ubuntu the apply installs Rex's server package and runs your personal server at boot (`rex server install`, with lingering). The Mac connects to a server over `ssh://`, with this Mac's `~/.ssh/config`, so tailnet hosts need no keys or prompts. Nothing listens on the network: Rex has no sign-in of its own and trusts whoever can reach it, so SSH is how its docs advise connecting ([Remote Access](https://www.superlogical.com/rex/docs/linux/remote-access)).
 
-Rex for Mac is the main terminal; Ghostty stays installed and configured as a fallback ([Ghostty](#ghostty)). Rex keeps its look and behaviour in the app's preferences, not in a file, so `init.lua` defines a command palette action that sets them through Rex's own setting actions, to match Ghostty's config: Catppuccin Mocha with the darker background, JetBrains Mono with 10% more line height, tabs along the top, padding 10, unfocused panes at 75%, no cursor blink, copy on select, right Option as Alt. Rex has no equivalent of Ghostty's `ss01` letter shapes or `alpha-blending`.
+Rex for Mac is the main terminal; Ghostty stays installed and configured as a fallback ([Ghostty](#ghostty)). Rex keeps its look and behaviour in the app's preferences, not in a file, so `init.lua` defines a command palette action that sets them through Rex's own setting actions, to match Ghostty's config: Catppuccin Mocha with the darker background, JetBrains Mono with 10% more line height, tabs along the top, padding 10, unfocused panes at 75%, sRGB colours, a block cursor that doesn't blink and that programs may reshape, copy on select, right Option as Alt. Rex has no equivalent of Ghostty's `ss01` letter shapes or `alpha-blending`.
 
 Once per Mac, in Rex (`Cmd+,` opens Settings):
 
@@ -170,6 +170,7 @@ Once per Mac, in Rex (`Cmd+,` opens Settings):
 2. Settings that have no action, as in Ghostty's config:
    - **Interface → Appearance → Advanced customization**: window transparency and background blur, to taste (Ghostty: 90% opaque, glass blur).
    - **Interface → Undo Close**: 30 seconds.
+   - **Terminal → Cursor**: rounded corners off (Ghostty's cursor is square).
    - **Notifications → Program Activity**: system notifications on, for programs that finish or wait for you while Rex is in the background.
    - **General → Startup**: Open Rex at login, if you like.
 3. **Remote Hosts → Add Remote Host…**: `ssh://<user>@<device>.<tailnet>.ts.net` (with `ssh://`; without it Rex looks for a network listener). A rebuilt server with the same name is the same host.
