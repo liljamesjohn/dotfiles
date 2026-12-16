@@ -1,0 +1,10 @@
+{{- /* Files chezmoi downloads. https://www.chezmoi.io/reference/special-files/chezmoiexternal-format/ */ -}}
+{{ if eq .chezmoi.os "darwin" -}}
+# Hex's skill for pi, in ~/.agents/skills/hex: how agents read dictation history and drive
+# the hex CLI. The same guide Hex's Agent setup installs, which can't find pi itself (it
+# looks for ~/.pi). Downloaded again when a week old, or with `chezmoi apply -R`.
+[".agents/skills/hex/SKILL.md"]
+    type = "file"
+    url = "https://anoma.ly/hex/skill.md"
+    refreshPeriod = "168h"
+{{ end -}}

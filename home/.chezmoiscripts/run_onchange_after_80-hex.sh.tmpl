@@ -1,0 +1,30 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Hex (https://anoma.ly/hex/): settings and vocabulary from .chezmoidata/hex.yaml, and
+# launch at login. Hex comes from the anomalyco/tap/hex cask (packages.yaml), installed
+# earlier in the same apply; the cask links hex. chezmoi runs this again whenever the
+# list changes. Settings go through the running Hex, as its window would save them.
+# https://github.com/anomalyco/hex/blob/dev/docs/cli.md#settings
+# Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+hex=/opt/homebrew/bin/hex
+if [ ! -x "$hex" ]; then
+	echo "Hex is not installed; skipping its setup."
+	exit 0
+fi
+
+# Opens Hex if it isn't running and waits until it answers
+"$hex" start
+"$hex" launch-at-login on
+
+# All or none; keys not listed keep their values
+"$hex" settings apply - <<'EOF'
+{{ .hex.settings | toPrettyJson | trim }}
+EOF
+
+# Adding a term already listed changes nothing
+{{ range .hex.vocabulary -}}
+"$hex" vocabulary add {{ . | quote }}
+{{ end -}}
+{{ end -}}

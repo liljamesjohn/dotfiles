@@ -1,6 +1,7 @@
 {{- /* Targets to skip on some machines. https://www.chezmoi.io/reference/special-files/chezmoiignore/ */ -}}
 {{ if ne .chezmoi.os "darwin" }}
 # Mac-only apps
+.config/hex
 .config/ghostty
 .config/rex/themes
 Library

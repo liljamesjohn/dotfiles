@@ -1,0 +1,46 @@
+# Hex (https://anoma.ly/hex/), macOS only: applied by
+# .chezmoiscripts/run_onchange_after_80-hex.sh.tmpl with `hex settings apply`.
+# Only these keys are set; anything else changed in Hex's window keeps its value.
+# Hex saves them to ~/.config/hex/settings.json (linked from ~/Library/Application Support/hex).
+# Keys and values: `hex settings list` (add --json for choices), `hex labs list`.
+hex:
+  settings:
+    # Tap Option to start, tap again to stop; no holding, no double tap
+    dictation_hotkey: option
+    shortcut_mode: toggle
+    double_tap_lock: false
+    # Lower other audio while dictating
+    recording_audio_behavior: duck
+    # History stays on this Mac; a month gives agents more to find misheard words in
+    history_retention: month
+    # Menu bar app: no Dock icon, no window at login
+    show_dock_icon: false
+    labs.start_in_menu_bar: true
+    # Annotate (screen capture for OpenCode) and Meetings off
+    capture.enabled: false
+    meetings.enabled: false
+    # Labs: GitHub, API, PRs spelled the standard way; a space after a word; vocabulary
+    # sound-alikes fixed; last five dictations in the menu bar; dictation stats
+    labs.tech_words: true
+    labs.smart_spacing: true
+    labs.sound_alike_vocabulary: true
+    labs.recent_dictations: true
+    labs.history_stats: true
+  # Names Hex should spell right; only added, never removed (`hex vocabulary remove <term>`)
+  vocabulary:
+    - chezmoi
+    - Claude
+    - dotfiles
+    - Ghostty
+    - Homebrew
+    - mise
+    - Opus
+    - pi
+    - pnpm
+    - Rex
+    - ripgrep
+    - shellcheck
+    - shfmt
+    - Tailscale
+    - Ubuntu
+    - YAML
