@@ -40,7 +40,8 @@ rex.action{
 			path = home .. "/.config/rex/themes/catppuccin-mocha-dotfiles",
 		})
 		set("terminal.colors.contrast", true)
-		set("terminal.colors.display_p3", false) -- sRGB, like Ghostty's default
+		-- Read colours as Display P3: more saturated than the sRGB that Ghostty and VS Code use
+		set("terminal.colors.display_p3", true)
 		-- JetBrains Mono, from the font-jetbrains-mono cask (Ghostty has it built in)
 		set("terminal.typography.font", "JetBrains Mono")
 		set("terminal.typography.line_height", 10) -- like adjust-cell-height = 10%
