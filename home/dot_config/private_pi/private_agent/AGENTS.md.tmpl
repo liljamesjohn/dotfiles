@@ -22,7 +22,7 @@ Use Rex for programs that need a terminal (REPLs, debuggers, TUIs, `git rebase -
 - Start: `rex new agent-<name> --cwd <dir>`, then read it (below) until the shell's prompt shows: input sent before a program first draws is lost.
 - Type: `rex send -s agent-<name> '<text>'`, then `rex send-key -s agent-<name> enter` as a separate call.
 - Read: `rex capture -s agent-<name> --trim --unwrap` (the screen only, not the scrollback).
-- Close sessions you created when done: `rex kill agent-<name>`.
+- Close every session you created before you finish your reply, including after an error or when you stop early: `rex kill agent-<name>`. Then check `rex ls` for `agent-` sessions of yours that are left over. Leave one open only when the owner asked to watch or take over it, and say so.
 
 ## Web research
 - `web_search` uses keyless providers only: Exa, Parallel MCP, Keenable and DuckDuckGo.

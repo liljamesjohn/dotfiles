@@ -154,7 +154,7 @@ Once per Mac, in Rex (`Cmd+,` opens Settings):
 - Terminal type: local Rex terminals use Rex's `xterm-rex` (`~/.terminfo`, from `rex terminfo setup`). Rex's ssh guard, included first in `~/.ssh/config`, sends `xterm-256color` instead to hosts without that entry, as Ghostty's `ssh-env` does; Rex's own connections to a Rex server don't use it.
 
 - Config: `~/.config/rex/init.lua`, read by each machine's own server. The apply runs `rex config check` and `rex config reload`; by hand, run both after an edit.
-- pi resumes in its pane after a server restart through the rule in `init.lua` (needed because `~/.bashrc` moves pi's folders). Agents get Rex's skill (`~/.agents/skills/rex`), and pi's global instructions have them run interactive programs in Rex sessions named `agent-<name>`, which show in your sidebar so you can watch them.
+- pi resumes in its pane after a server restart through the rule in `init.lua` (needed because `~/.bashrc` moves pi's folders). Agents get Rex's skill (`~/.agents/skills/rex`), and pi's global instructions have them run interactive programs in Rex sessions named `agent-<name>`, which show in your sidebar so you can watch them; agents close them before they finish, unless you asked to watch or take over one.
 - Update: the Mac app updates itself; on Ubuntu, apt upgrades the `rex` package. A running personal server keeps its version until `rex server stop` (which ends its sessions).
 
 Check on the server, then from the Mac:
