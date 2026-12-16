@@ -14,7 +14,6 @@ packages:
     - shellcheck
     - shfmt
     - starship
-    - tmux
     - yq
   # macOS only: GNU tools, put ahead of the BSD ones on PATH by ~/.bashrc
   darwin:
