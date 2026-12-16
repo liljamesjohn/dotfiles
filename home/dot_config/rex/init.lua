@@ -44,12 +44,12 @@ rex.action{
 		-- JetBrains Mono, from the font-jetbrains-mono cask (Ghostty has it built in)
 		set("terminal.typography.font", "JetBrains Mono")
 		set("terminal.typography.line_height", 10) -- like adjust-cell-height = 10%
-		set("interface.toolbar.layout", "above") -- tabs along the top
+		set("interface.toolbar.layout", "left") -- sessions and tabs in a sidebar on the left
 		set("interface.pane_padding.horizontal", 10)
 		set("interface.pane_padding.vertical", 10)
 		set("interface.inactive_panes.content_opacity", 75) -- unfocused splits, in percent
-		-- Ghostty's cursor: a block that doesn't blink, whose shape programs (pi, vim) may change
-		set("terminal.cursor.style", "block")
+		-- A bar cursor that doesn't blink, whose shape programs (pi, vim) may change
+		set("terminal.cursor.style", "bar")
 		set("terminal.cursor.force", false)
 		set("terminal.cursor.blink", "off")
 		set("terminal.selection.copy_on_select", true)
