@@ -2,7 +2,7 @@
 
 Personal dotfiles for macOS 27+ and Ubuntu 26.04, managed with [chezmoi](https://www.chezmoi.io/).
 
-Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login shell, a small set of command-line tools, Git configuration (on the Mac, GitHub access with a Secure Enclave key: [docs/github.md](docs/github.md)), Node.js (via mise) with pnpm, and the pi agent harness, on both machines; [Rex](#rex) as the Mac's terminal, with a Rex server on Ubuntu for persistent sessions.
+Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login shell, a small set of command-line tools, Git configuration (on the Mac, GitHub access with a Secure Enclave key: [docs/github.md](docs/github.md)), Node.js (via mise) with pnpm, Go (via mise), and the pi agent harness, on both machines; [Rex](#rex) as the Mac's terminal, with a Rex server on Ubuntu for persistent sessions.
 
 ## Layout
 
@@ -13,7 +13,7 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise and pnpm), plus GNU tools, curl-impersonate, the JetBrains Mono font (for Rex) and the Ghostty, [Hex](https://anoma.ly/hex/), Rex, Tailscale and VS Code apps (casks) on macOS
 - `home/.chezmoiscripts/run_onchange_after_20-install-packages.sh.tmpl`: installs that list with `brew bundle`; reruns when the list changes
 - `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh.tmpl`: macOS preferences (Finder, Dock, keyboard, trackpad, dark mode, screenshots, and more) and the `~/Developer` and `~/Pictures/Screenshots` folders; reruns when it changes
-- `home/dot_config/mise/config.toml`: global [mise](https://mise.jdx.dev/) tools (Node.js 26 LTS, and the latest [pi](https://github.com/earendil-works/pi) running on Node 26); projects' `.node-version`, `.nvmrc` and `devEngines.runtime` override it
+- `home/dot_config/mise/config.toml`: global [mise](https://mise.jdx.dev/) tools (Node.js 26 LTS, Go 1.27, and the latest [pi](https://github.com/earendil-works/pi) running on Node 26); projects' `.node-version`, `.nvmrc` and `devEngines.runtime` override it
 - `home/.chezmoiscripts/run_onchange_after_30-install-mise-tools.sh.tmpl`: runs `mise install`; reruns when the mise config changes
 - `home/dot_config/pnpm/config.yaml`: global pnpm settings (7-day minimum release age, `trustPolicy: no-downgrade`, no pnpm `node` shims or update notices)
 - `home/dot_bash_profile`: login shells just load `~/.bashrc`
@@ -84,9 +84,10 @@ node -v; npm -v; pnpm -v; command -v node  # v26.x, npm, pnpm 12.x, the shim
 pnpm config get trustPolicy                # no-downgrade
 pnpm store path                            # under ~/.local/share/pnpm/store
 mkdir -p /tmp/n24 && cd /tmp/n24 && echo 24 > .node-version && node -v  # v24.x, installed on first use
+go version; command -v go                  # go1.27.x, ~/.local/share/mise/shims/go
 ```
 
-Then in pi (after `/reload` or a restart), run `!echo "$BASH_VERSION"; command -v rg fd jq sed node pnpm` and expect the same results.
+Then in pi (after `/reload` or a restart), run `!echo "$BASH_VERSION"; command -v rg fd jq sed node pnpm go` and expect the same results.
 
 GitHub, on the Mac (more in [docs/github.md](docs/github.md)):
 
@@ -189,4 +190,4 @@ rex -S ssh://<user>@<device>.<tailnet>.ts.net ls # from the Mac: the server's se
 - Dotfiles: `chezmoi update` (pulls and applies)
 - Homebrew packages (including mise and pnpm): `brew upgrade`
 - Rex on Ubuntu: `sudo apt-get update && sudo apt-get install --only-upgrade rex`
-- Node.js patch releases: `mise upgrade`; change the major in `home/dot_config/mise/config.toml`
+- Node.js and Go patch releases: `mise upgrade`; change the version in `home/dot_config/mise/config.toml`

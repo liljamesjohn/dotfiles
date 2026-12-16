@@ -9,6 +9,9 @@ node = "26"
 # break pi, while commands pi runs still get the project's Node.
 # https://mise.jdx.dev/dev-tools/backends/npm.html
 "npm:@earendil-works/pi-coding-agent" = { version = "latest", node = "26" }
+# Go, for Go projects. A project's go.mod can ask for a newer toolchain, which Go
+# downloads itself. https://mise.jdx.dev/lang/go.html
+go = "1.27"
 
 [settings]
 # Honour .node-version, .nvmrc and package.json devEngines.runtime in projects.
