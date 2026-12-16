@@ -27,6 +27,7 @@ packages:
     - grep
   # macOS only: applications (Homebrew casks). brew bundle adopts an already-installed copy.
   darwin_casks:
+    - font-jetbrains-mono # Rex's terminal font (Ghostty has it built in)
     - ghostty
     - rex-app # Rex for Mac; updates itself. Not the rex formula, an unrelated Perl tool
     - tailscale-app # docs/tailscale.md; its installer asks for your password

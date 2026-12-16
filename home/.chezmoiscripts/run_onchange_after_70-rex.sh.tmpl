@@ -15,6 +15,10 @@ if [ ! -x "$rex" ]; then
 	echo "Rex is not installed; skipping its setup."
 	exit 0
 fi
+
+# Rex's terminal type, xterm-rex, in ~/.terminfo, and its ssh guard in ~/.config/rex,
+# which ~/.ssh/config already includes (so Rex doesn't edit that managed file).
+"$rex" terminfo setup
 {{- else -}}
 rex=/usr/bin/rex
 

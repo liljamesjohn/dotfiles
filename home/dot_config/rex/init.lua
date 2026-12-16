@@ -13,6 +13,7 @@
 -- https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/terminal-setup.md#program-resume
 -- Check a running pi from its pane: rex block call -b "$REX_BLOCK" program_resume_records
 local home = os.getenv("HOME")
+
 rex.set("resume.trust.pi_dotfiles", {
 	command = {
 		"pi",
@@ -21,3 +22,34 @@ rex.set("resume.trust.pi_dotfiles", {
 		"--session", rex.match.uuid,
 	},
 })
+
+-- Rex for Mac keeps its look and behaviour in the app's preferences, not in this file.
+-- This palette action (Cmd+Shift+P, "Apply Dotfiles Settings") sets them to match Ghostty's
+-- config (~/.config/ghostty/config.ghostty), through Rex's own setting actions; run it
+-- once per Mac, and again after changing it. What Rex can't set this way is listed in the
+-- README. Reference: https://www.superlogical.com/rex/docs/reference/mac-actions
+rex.action{
+	name = "dotfiles_apply_settings",
+	title = "Apply Dotfiles Settings",
+	run = function()
+		local function set(name, value)
+			rex.client.queue("client.setting." .. name, { value = value })
+		end
+		-- Catppuccin Mocha with Ghostty's darker background (themes/), imported and selected
+		rex.client.queue("client.theme.import", {
+			path = home .. "/.config/rex/themes/catppuccin-mocha-dotfiles",
+		})
+		set("terminal.colors.contrast", true)
+		-- JetBrains Mono, from the font-jetbrains-mono cask (Ghostty has it built in)
+		set("terminal.typography.font", "JetBrains Mono")
+		set("terminal.typography.line_height", 10) -- like adjust-cell-height = 10%
+		set("interface.toolbar.layout", "above") -- tabs along the top
+		set("interface.pane_padding.horizontal", 10)
+		set("interface.pane_padding.vertical", 10)
+		set("interface.inactive_panes.content_opacity", 75) -- unfocused splits
+		set("terminal.cursor.blink", "off")
+		set("terminal.selection.copy_on_select", true)
+		-- Right Option is Alt (pi's Alt+Enter); left Option types special characters
+		set("terminal.keyboard.option", "right_sends_alt")
+	end,
+}

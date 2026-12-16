@@ -1,6 +1,14 @@
+{{- /* The first two lines are Rex's own, as `rex terminfo setup` writes them: it looks for
+  this exact text, first in the file, and finds it, so it leaves this managed file alone.
+  The included guard sends TERM=xterm-256color, instead of Rex's xterm-rex, to hosts that
+  lack that entry; Rex writes it (chezmoi's Rex script runs the setup), and ssh skips the
+  Include while it doesn't exist yet. https://www.superlogical.com/rex/docs/reference/cli */ -}}
+# Added by "rex terminfo setup". Remove it with "rex terminfo remove".
+Include "{{ .chezmoi.homeDir }}/.config/rex/ssh_config"
+
 # SSH client config (managed by chezmoi, macOS only). Reference: https://man.openbsd.org/ssh_config
 # Hosts for this Mac only go in ~/.ssh/config.local (not managed; may be absent). It's read
-# first, and for each option ssh keeps the first value it finds.
+# first after Rex's guard, and for each option ssh keeps the first value it finds.
 Include config.local
 
 # Tailnet devices by MagicDNS name (<device>.<tailnet>.ts.net), such as servers running

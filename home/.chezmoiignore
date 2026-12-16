@@ -2,6 +2,7 @@
 {{ if ne .chezmoi.os "darwin" }}
 # Mac-only apps
 .config/ghostty
+.config/rex/themes
 Library
 # GitHub access with the Mac's Secure Enclave key (docs/github.md)
 .ssh
