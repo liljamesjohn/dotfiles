@@ -10,7 +10,7 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `.gitignore`: keeps macOS's `.DS_Store` files out of the repo
 - `home/.chezmoi.toml.tmpl`: saves the source directory in chezmoi's config, so a clone outside chezmoi's default location keeps working
 - `home/.chezmoiscripts/run_onchange_before_10-install-bash.sh`: installs Homebrew (if missing) and `bash`, then sets it as the login shell
-- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise and pnpm), plus GNU tools, curl-impersonate, the JetBrains Mono font (for Rex) and the Ghostty, Rex, Tailscale and VS Code apps (casks) on macOS
+- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise and pnpm), plus GNU tools, curl-impersonate, the JetBrains Mono font (for Rex) and the Ghostty, [Hex](https://anoma.ly/hex/), Rex, Tailscale and VS Code apps (casks) on macOS
 - `home/.chezmoiscripts/run_onchange_after_20-install-packages.sh.tmpl`: installs that list with `brew bundle`; reruns when the list changes
 - `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh.tmpl`: macOS preferences (Finder, Dock, keyboard, trackpad, dark mode, screenshots, and more) and the `~/Developer` and `~/Pictures/Screenshots` folders; reruns when it changes
 - `home/dot_config/mise/config.toml`: global [mise](https://mise.jdx.dev/) tools (Node.js 26 LTS, and the latest [pi](https://github.com/earendil-works/pi) running on Node 26); projects' `.node-version`, `.nvmrc` and `devEngines.runtime` override it

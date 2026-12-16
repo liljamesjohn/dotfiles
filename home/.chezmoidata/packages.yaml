@@ -28,6 +28,7 @@ packages:
   darwin_casks:
     - font-jetbrains-mono # Rex's terminal font (Ghostty has it built in)
     - ghostty
+    - anomalyco/tap/hex # Hex voice dictation; updates itself. brew bundle adds the tap
     - rex-app # Rex for Mac; updates itself. Not the rex formula, an unrelated Perl tool
     - tailscale-app # docs/tailscale.md; its installer asks for your password
     - visual-studio-code # updates itself; brew only installs it
