@@ -2,7 +2,7 @@
 
 Personal dotfiles for macOS 27+ and Ubuntu 26.04, managed with [chezmoi](https://www.chezmoi.io/).
 
-Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login shell, a small set of command-line tools, Git configuration (on the Mac, GitHub access with a Secure Enclave key: [docs/github.md](docs/github.md)), Node.js (via mise) with pnpm, and the pi agent harness with tmux, on both machines.
+Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login shell, a small set of command-line tools, Git configuration (on the Mac, GitHub access with a Secure Enclave key: [docs/github.md](docs/github.md)), Node.js (via mise) with pnpm, and the pi agent harness with tmux, on both machines; [Rex](#rex) on the Mac, with a Rex server on Ubuntu.
 
 ## Layout
 
@@ -10,7 +10,7 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `.gitignore`: keeps macOS's `.DS_Store` files out of the repo
 - `home/.chezmoi.toml.tmpl`: saves the source directory in chezmoi's config, so a clone outside chezmoi's default location keeps working
 - `home/.chezmoiscripts/run_onchange_before_10-install-bash.sh`: installs Homebrew (if missing) and `bash`, then sets it as the login shell
-- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise, pnpm and tmux), plus GNU tools, curl-impersonate and the Ghostty, Tailscale and VS Code apps (casks) on macOS
+- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise, pnpm and tmux), plus GNU tools, curl-impersonate and the Ghostty, Rex, Tailscale and VS Code apps (casks) on macOS
 - `home/.chezmoiscripts/run_onchange_after_20-install-packages.sh.tmpl`: installs that list with `brew bundle`; reruns when the list changes
 - `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh.tmpl`: macOS preferences (Finder, Dock, keyboard, trackpad, dark mode, screenshots, and more) and the `~/Developer` and `~/Pictures/Screenshots` folders; reruns when it changes
 - `home/dot_config/mise/config.toml`: global [mise](https://mise.jdx.dev/) tools (Node.js 26 LTS, and the latest [pi](https://github.com/earendil-works/pi) running on Node 26); projects' `.node-version`, `.nvmrc` and `devEngines.runtime` override it
@@ -20,6 +20,8 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `home/dot_bashrc`: an environment section (standard XDG folders; `EDITOR`, `VISUAL`, `LESS`, `DO_NOT_TRACK`; `PNPM_HOME`; PATH with mise shims, pnpm globals, and GNU tools first on macOS) read by every shell, including pi's agent commands; then interactive settings (history, completion, fzf, Starship)
 - `home/dot_config/private_pi/private_agent/AGENTS.md.tmpl`: pi's global instructions: the environment and tools (with a macOS or Ubuntu section), the tmux convention for agents, and web research
 - `home/dot_config/private_pi/private_agent/web-search.json.tmpl`: pi-web-access settings: keyless providers only (search: Exa MCP, Parallel MCP, Keenable, DuckDuckGo, enforced by `webSearch.allowedProviders`; fetch: HTTP, Parallel MCP, Jina Reader), with curl-impersonate fetches on macOS
+- `home/dot_config/rex/init.lua`: Rex config, read by the Rex server on each machine: a rule that resumes pi after the server restarts
+- `home/.chezmoiscripts/run_onchange_after_70-rex.sh.tmpl`: on Ubuntu, installs Rex's server package and runs your personal server at boot; on both OSes, installs Rex's skill for pi, then checks and reloads `init.lua`; reruns when it or `init.lua` changes
 - `home/dot_config/tmux/tmux.conf`: tmux settings for pi and agents (extended keys, OSC 52 clipboard, focus events, 50,000-line scrollback, wide detached sessions); no plugins
 - `home/dot_config/ghostty/config.ghostty`: Ghostty settings (macOS only): your look (Catppuccin Mocha, JetBrains Mono ss01, translucent window), right Option as Alt, command-finished notifications, window restore, longer undo of closed terminals, background updates
 - `home/private_Library/Application Support/Code/User/modify_settings.json` (`private_` keeps `~/Library` readable only by you): VS Code settings (macOS): Catppuccin Mocha and JetBrains Mono like Ghostty, no telemetry or AI features, tidy saves, Remote-SSH settings (see [VS Code on a remote host](#vs-code-on-a-remote-host)); sets only these keys and keeps the rest
@@ -155,6 +157,28 @@ tmux display -p '#{client_termfeatures}'  # includes RGB, extkeys, clipboard, fo
 tmux show -s extended-keys set-clipboard focus-events
 ```
 
+## Rex
+
+[Rex](https://www.superlogical.com/rex/docs) is a terminal whose sessions run on a Rex server, so they keep running when the app closes or the connection drops, and come back after the server restarts. Rex for Mac (the `rex-app` cask, which updates itself; not the `rex` formula, an unrelated Perl tool) runs its own server; on Ubuntu the apply installs Rex's server package and runs your personal server at boot (`rex server install`, with lingering). The Mac connects to a server over `ssh://`, with this Mac's `~/.ssh/config`, so tailnet hosts need no keys or prompts. Nothing listens on the network: Rex has no sign-in of its own and trusts whoever can reach it, so SSH is how its docs advise connecting ([Remote Access](https://www.superlogical.com/rex/docs/linux/remote-access)).
+
+Once per Mac, in Rex's settings (they live in the app, not in these dotfiles):
+
+1. **Remote Hosts → Add Remote Host…**: `ssh://<user>@<device>.<tailnet>.ts.net`. A rebuilt server with the same name is the same host.
+2. **General → Client Info → Remote Control** off, and **Terminal → Permissions**: clipboard read access and links that open apps set to ask, so programs on a server can't drive this Mac or read its clipboard.
+
+- Config: `~/.config/rex/init.lua`, read by each machine's own server. The apply runs `rex config check` and `rex config reload`; by hand, run both after an edit.
+- pi resumes in its pane after a server restart through the rule in `init.lua` (needed because `~/.bashrc` moves pi's folders). Agents get Rex's skill (`~/.agents/skills/rex`); tmux stays their default outside Rex.
+- Update: the Mac app updates itself; on Ubuntu, apt upgrades the `rex` package. A running personal server keeps its version until `rex server stop` (which ends its sessions).
+
+Check on the server, then from the Mac:
+
+```sh
+rex server status                                # running, started by the rex socket
+rex skill status                                 # Pi: skill current
+rex config check                                 # resume rules include pi_dotfiles
+rex -S ssh://<user>@<device>.<tailnet>.ts.net ls # from the Mac: the server's sessions
+```
+
 ## Ghostty
 
 - Settings live in `~/.config/ghostty/config.ghostty`. A config in `~/Library/Application Support/com.mitchellh.ghostty/` loads after it and wins, so keep that one empty or remove it.
@@ -173,4 +197,5 @@ tmux show -s extended-keys set-clipboard focus-events
 
 - Dotfiles: `chezmoi update` (pulls and applies)
 - Homebrew packages (including mise, pnpm and tmux): `brew upgrade`
+- Rex on Ubuntu: `sudo apt-get update && sudo apt-get install --only-upgrade rex`
 - Node.js patch releases: `mise upgrade`; change the major in `home/dot_config/mise/config.toml`

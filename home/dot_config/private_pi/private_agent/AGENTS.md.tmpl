@@ -12,7 +12,7 @@
 - No GitHub or other credentials exist here unless set up in this session; commit locally and leave pushing to the owner.
 {{- end }}
 - Shell commands run in non-interactive bash 5 with the environment from `~/.bashrc`; aliases are not available.
-- On PATH: git, gh, rg, fd, jq, yq, shellcheck, shfmt, tmux, mise, pnpm, and node through mise.
+- On PATH: git, gh, rg, fd, jq, yq, shellcheck, shfmt, tmux, rex, mise, pnpm, and node through mise.
 - Node.js: mise's shims pick the version per directory from `.node-version`, `.nvmrc` or `package.json` `devEngines.runtime` (default 26). Don't use `mise activate`, nvm or corepack.
 - pnpm 12: projects pin it with `packageManager`, and pnpm switches to that version itself. Dependency build scripts stay blocked until listed under `allowBuilds` in `pnpm-workspace.yaml`; ask before adding one. Versions published less than 7 days ago are not installed; if a range has none older, pnpm fails with a clear error instead of picking a newer one.
 - Git: no editor ever opens, so give messages with `-m` or `-F`. `git pull` only fast-forwards. Never skip hooks (`--no-verify`); if a hook fails, fix the cause or ask. Ask before changing any Git config.
@@ -24,6 +24,7 @@ Use tmux for programs that need a terminal (REPLs, debuggers, TUIs, `git rebase 
 - Read: `tmux -L agents capture-pane -p -J -t <name> -S -200`
 - Tell the owner how to watch: `tmux -L agents attach -t <name>`. Kill sessions you started when done: `tmux -L agents kill-session -t <name>`.
 - In a tmux pane's shell, `exit`, `logout` and Ctrl-D detach whoever is watching instead of closing the shell; type `builtin exit` to close it.
+- When `REX_BLOCK` is set, you run in a Rex terminal: to run something beside the owner, where they can see it, you may use Rex instead, as the `rex` skill describes.
 
 ## Web research
 - `web_search` uses keyless providers only: Exa, Parallel MCP, Keenable and DuckDuckGo.

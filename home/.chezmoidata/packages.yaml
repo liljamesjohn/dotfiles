@@ -28,5 +28,6 @@ packages:
   # macOS only: applications (Homebrew casks). brew bundle adopts an already-installed copy.
   darwin_casks:
     - ghostty
+    - rex-app # Rex for Mac; updates itself. Not the rex formula, an unrelated Perl tool
     - tailscale-app # docs/tailscale.md; its installer asks for your password
     - visual-studio-code # updates itself; brew only installs it

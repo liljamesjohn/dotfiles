@@ -13,6 +13,7 @@
 | Preview       | `~/.local/bin/chezmoi diff`                                                     | Includes scripts that would run                                                   |
 | Apply         | `~/.local/bin/chezmoi apply`                                                    | Runs scripts; changes the real home directory                                     |
 | Set up Mac    | `~/.local/bin/chezmoi init --source "$PWD"`                                     | From the repo root; then preview and apply                                        |
+| Check Rex config | `rex config check`                                                              | Rex's resume rules and settings from `~/.config/rex/init.lua`; exits 1 on errors  |
 | Check VS Code remote | `vscode-ssh-check <user>@<device>.<tailnet>.ts.net`                            | macOS; Remote-SSH end to end, in a separate VS Code window                        |
 | Set up server | `sh -c "$(curl -fsLS https://get.chezmoi.io/lb)" -- init --apply <github-user>` | Run as the server's user; pulls `main` from GitHub                                |
 

@@ -1,0 +1,62 @@
+#!/bin/bash
+# Rex (https://www.superlogical.com/rex/docs). On Linux: install Rex's server and run
+# your personal server at boot, so the Mac app can connect over ssh:// at any time. On
+# both OSes: give pi Rex's skill, then check and load ~/.config/rex/init.lua.
+# chezmoi runs this again whenever it or the Rex config changes:
+# config hash {{ include "dot_config/rex/init.lua" | sha256sum }}
+# Must stay compatible with macOS's /bin/bash 3.2.
+set -euo pipefail
+
+{{ if eq .chezmoi.os "darwin" -}}
+# Linked by the rex-app cask (packages.yaml), installed earlier in the same apply. The
+# Mac app runs its own server, so there is nothing to install here.
+rex=/opt/homebrew/bin/rex
+if [ ! -x "$rex" ]; then
+	echo "Rex is not installed; skipping its setup."
+	exit 0
+fi
+{{- else -}}
+rex=/usr/bin/rex
+
+# The Rex package, from Superlogical's apt repository, so apt upgrades it. The script pins
+# that repository above Ubuntu's unrelated rex (a Perl tool) and uses sudo itself.
+# https://www.superlogical.com/rex/docs/linux/installation
+if [ ! -x "$rex" ]; then
+	curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+fi
+"$rex" version >/dev/null || {
+	echo "rex: $rex isn't Superlogical's Rex; see 'apt-cache policy rex'" >&2
+	exit 1
+}
+
+# Your personal server, started at boot and kept running while you're logged out: a
+# systemd user socket plus lingering. Lingering is turned on with sudo first, because
+# without a login session (cloud-init runs this through runuser) loginctl refuses it; that
+# also starts your systemd user manager, which `rex server install` needs, so wait for it.
+# https://www.superlogical.com/rex/docs/linux/server-modes#personal-server
+sudo loginctl enable-linger "$(id -un)"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+tries=0
+until [ -S "$XDG_RUNTIME_DIR/bus" ]; do
+	tries=$((tries + 1))
+	if [ "$tries" -gt 30 ]; then
+		echo "rex: your systemd user manager didn't start ($XDG_RUNTIME_DIR/bus is missing)" >&2
+		exit 1
+	fi
+	sleep 1
+done
+"$rex" server install
+{{- end }}
+
+# Rex's skill for pi, in ~/.agents/skills/rex (pi has no hook to install). The skill reads
+# its guide from the installed rex, so Rex upgrades keep it current.
+# https://www.superlogical.com/rex/docs/automate/agent-skill
+"$rex" skill setup --agent pi
+
+# Check the config, then load it into a running server. REX_AUTOSTART=0: don't start a
+# server just to reload it; exit code 4 means no server is running, which then reads the
+# file when it starts.
+"$rex" config check
+rc=0
+REX_AUTOSTART=0 "$rex" config reload || rc=$?
+[ "$rc" -eq 0 ] || [ "$rc" -eq 4 ] || exit "$rc"

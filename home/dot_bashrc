@@ -59,6 +59,9 @@ _path_prepend "$PNPM_HOME/bin"
 # https://mise.jdx.dev/dev-tools/shims.html
 _path_prepend "$XDG_DATA_HOME/mise/shims"
 _path_prepend "$HOME/.local/bin"
+# In a Rex terminal, Rex's own rex first, so the CLI matches the server running this
+# terminal. https://www.superlogical.com/rex/docs/automate/cli#path
+if [[ -n ${REX_BIN_DIR:-} ]]; then _path_prepend "$REX_BIN_DIR"; fi
 export PATH
 unset -f _path_prepend
 
