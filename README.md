@@ -119,6 +119,8 @@ cd ~/project && pi
 # detach: Ctrl-b d; reattach later: tmux new -As pi
 ```
 
+- In tmux, `exit`, `logout` and Ctrl-D also detach (on both machines), so a reflexive `exit` loses nothing. To really close a shell: `builtin exit`, or `Ctrl-b &` for the whole window. A nested shell (`bash`, `sudo -i`) still exits normally.
+
 - Sign in once per server, without a browser on it: `pi auth login <provider> --no-browser` (device code), or `pi auth login <provider> --api-key` with a key that has a low spending limit. Credentials go when the server is deleted; revoke API keys when you are done.
 - After a reboot or a lost tmux session: `cd ~/project && pi --continue`.
 - One-off scripted tasks: `tailscale ssh <user>@<host> 'cd ~/project && timeout 30m pi -p "..."'`. The `timeout` guards against pi not exiting while an MCP server is connected ([pi#12238](https://github.com/earendil-works/pi/issues/12238)).

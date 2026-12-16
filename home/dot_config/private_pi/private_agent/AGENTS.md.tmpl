@@ -23,6 +23,7 @@ Use tmux for programs that need a terminal (REPLs, debuggers, TUIs, `git rebase 
 - Type: `tmux -L agents send-keys -t <name> -l -- '<text>'`, then `tmux -L agents send-keys -t <name> Enter` as a separate call.
 - Read: `tmux -L agents capture-pane -p -J -t <name> -S -200`
 - Tell the owner how to watch: `tmux -L agents attach -t <name>`. Kill sessions you started when done: `tmux -L agents kill-session -t <name>`.
+- In a tmux pane's shell, `exit`, `logout` and Ctrl-D detach whoever is watching instead of closing the shell; type `builtin exit` to close it.
 
 ## Web research
 - `web_search` uses keyless providers only: Exa, Parallel MCP, Keenable and DuckDuckGo.

@@ -82,6 +82,25 @@ HISTCONTROL=ignoreboth
 HISTTIMEFORMAT='%F %T '
 shopt -s histappend checkwinsize globstar
 
+# In tmux, exit, logout and Ctrl-D detach instead of closing the shell, so the session
+# and what runs in it survive a reflexive exit. Only in the pane's own shell (a nested
+# bash or sudo -i still exits) and while someone is attached (detached sessions, such
+# as agents', exit as usual). To really exit: builtin exit, or Ctrl-b & for the window.
+# https://man.openbsd.org/tmux#detach-client
+_detach_instead_of_exit() {
+	[[ -n ${TMUX_PANE:-} ]] || return 1
+	local pane_pid attached
+	read -r pane_pid attached < <(tmux display -p -t "$TMUX_PANE" '#{pane_pid} #{session_attached}' 2>/dev/null) || return 1
+	[[ $pane_pid == "$$" && $attached -gt 0 ]] || return 1
+	tmux detach-client
+}
+exit() { _detach_instead_of_exit || builtin exit "$@"; }
+logout() { _detach_instead_of_exit || builtin logout "$@"; }
+# Ctrl-D in the pane's own shell prints 'Use "logout" to leave the shell.' instead.
+if [[ -n ${TMUX_PANE:-} && $(tmux display -p -t "$TMUX_PANE" '#{pane_pid}' 2>/dev/null) == "$$" ]]; then
+	set -o ignoreeof
+fi
+
 # https://formulae.brew.sh/formula/bash-completion@2
 # shellcheck source=/dev/null
 [[ -r $HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh ]] &&
