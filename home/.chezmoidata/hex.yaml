@@ -5,8 +5,9 @@
 # Keys and values: `hex settings list` (add --json for choices), `hex labs list`.
 hex:
   settings:
-    # Tap Option to start, tap again to stop; no holding, no double tap
-    dictation_hotkey: option
+    # Tap right Option to start, tap again to stop (left Option doesn't); no holding, no
+    # double tap
+    dictation_hotkey: right-option
     shortcut_mode: toggle
     double_tap_lock: false
     # Lower other audio while dictating
