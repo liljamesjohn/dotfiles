@@ -15,8 +15,8 @@ This Mac has full access to my GitHub account (pushing and pulling, signed commi
 
 ## Files
 
-- `home/private_dot_ssh/config.tmpl`: the `github.com` block. Hosts for this Mac only go in `~/.ssh/config.local`, which isn't managed.
-- `home/private_dot_ssh/known_hosts_github`: GitHub's host keys.
+- `home/dot_ssh/config.tmpl`: the `github.com` block. Hosts for this Mac only go in `~/.ssh/config.local`, which isn't managed.
+- `home/dot_ssh/known_hosts_github`: GitHub's host keys.
 - `home/dot_config/git/config-macos.tmpl`: signing and URL settings, included by the shared Git config (macOS only).
 - `home/dot_config/git/executable_ssh-sign`: Git's signing program. It's Apple's `ssh-keygen` with the Secure Enclave provider, which `ssh-keygen` doesn't read from `~/.ssh/config`.
 - `home/.chezmoiscripts/run_onchange_after_60-github.sh.tmpl`: makes the key, signs `gh` in, adds missing keys to GitHub, sets `gh` as Git's HTTPS helper, and writes `~/.config/git/allowed_signers` (every signing key on the account). It changes nothing on a Mac that's set up.

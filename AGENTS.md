@@ -37,8 +37,8 @@
 - Keep setup scripts (`.chezmoiscripts/`) compatible with macOS's `/bin/bash` 3.2, since they run before Homebrew's bash exists; startup files may assume bash 5
 - Keep the environment section of `~/.bashrc` fast and silent (no subprocesses, no output); pi loads it before every agent command
 - Change shared Git settings in `home/dot_config/git/config.tmpl`; `git config --global` only writes the unmanaged, machine-local `~/.gitconfig`
-- Update pi's global instructions (`home/dot_config/private_pi/private_agent/AGENTS.md.tmpl`) whenever a change affects the tools or environment agents rely on
-- Change pi packages by bumping their exact versions in the settings template (`home/dot_config/private_pi/private_agent/modify_settings.json`); `pi install` changes are reverted on the next apply
+- Update pi's global instructions (`home/dot_config/pi/agent/AGENTS.md.tmpl`) whenever a change affects the tools or environment agents rely on
+- Change pi packages by bumping their exact versions in the settings template (`home/dot_config/pi/agent/modify_settings.json`); `pi install` changes are reverted on the next apply
 - Make any pi extension that overrides a built-in tool pass `shellPath` and `shellCommandPrefix` from `pi.getSettings()`; otherwise its commands run without the managed shell setup
 - Manage Node.js through mise's shims and config, not `mise activate` (agent shells have no prompt hooks); keep pnpm settings in `home/dot_config/pnpm/config.yaml`, not `.npmrc` (pnpm 11+ reads only auth from it)
 - Update `README.md` when setup or layout changes
