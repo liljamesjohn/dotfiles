@@ -2,8 +2,7 @@
 
 ## Environment
 {{- if eq .chezmoi.os "darwin" }}
-- This machine is the owner's Mac. Homebrew lives in `/opt/homebrew`.
-- GNU coreutils, sed, grep, find, awk and tar come first on PATH; the BSD versions are in `/usr/bin`.
+- Use GNU syntax (`sed -i`, `date -d`, `stat -c`) without BSD fallbacks.
 - GitHub: commit, push, open pull requests and use `gh` freely; nothing asks for approval. Commits and tags are signed automatically with this Mac's Secure Enclave key, so `git tag` needs `-m`. Never turn signing off (`--no-gpg-sign`, `-c commit.gpgSign=false`), change Git, SSH or `gh` authentication settings, or print credentials (`gh auth token`). If authentication fails, stop and report it; don't work around it.
 - Tailnet hosts (`<device>.<tailnet>.ts.net`): plain `ssh <user>@<host> <command>` works without prompts; host keys come from Tailscale. Check VS Code access to one with `vscode-ssh-check <user>@<host>`.
 - Hex (local voice dictation) runs here; the owner may dictate prompts, so expect speech-recognition slips. The `hex` skill covers its CLI (dictation history, vocabulary, settings). Its settings are managed in the dotfiles (`home/.chezmoidata/hex.yaml`); change them there, not with `hex settings set`.
