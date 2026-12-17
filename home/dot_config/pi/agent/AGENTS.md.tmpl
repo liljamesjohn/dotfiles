@@ -16,4 +16,4 @@
 ## Web research
 - web_search: keyless only; never add provider API keys
 - Reddit: web_search `provider: "keenable,parallel-mcp"`, `domainFilter: ["reddit.com"]`
-- Read a Reddit thread with `fetch_content` on its URL; Parallel MCP reads threads, comments included. Don't use Jina Reader or `.json` URLs; Reddit blocks them.
+- Reddit threads: fetch_content, `.json` and Jina are blocked; get comments with web_search `queries` (thread title plus 2–3 topic words each), `provider: "keenable,parallel-mcp"`, `domainFilter: ["reddit.com"]`
