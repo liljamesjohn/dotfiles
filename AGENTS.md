@@ -4,18 +4,10 @@
 > **Core constraints:** Simplest thing that works; the owner maintains it alone, so every file, script, package or dependency is a cost. Everything must work on both OSes. The server is deleted and recreated often, so setting it up must be one unattended command. The repo is public; assume whoever runs it has a fresh clone from GitHub in a directory of their choosing, so reference no machine-specific paths.
 
 ## Toolchain
-| Action        | Command                                                                         | Notes                                                                             |
-| ------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Syntax check  | `/bin/bash -n <script>`                                                         | Setup scripts; startup files need bash 5                                          |
-| Lint scripts  | `shellcheck -s bash <files>`                                                    | Render `.tmpl` scripts for both OSes first; also `dot_bashrc`, `dot_bash_profile` |
-| Format check  | `shfmt -ln bash -d <files>`                                                     | Same files; exits 0 when formatted                                                |
-| Render        | `~/.local/bin/chezmoi execute-template < <file>.tmpl`                           | Check template output before applying                                             |
-| Preview       | `~/.local/bin/chezmoi diff`                                                     | Includes scripts that would run                                                   |
-| Apply         | `~/.local/bin/chezmoi apply`                                                    | Runs scripts; changes the real home directory                                     |
-| Set up Mac    | `~/.local/bin/chezmoi init --source "$PWD"`                                     | From the repo root; then preview and apply                                        |
-| Check Rex config | `rex config check`                                                              | Rex's resume rules and settings from `~/.config/rex/init.lua`; exits 1 on errors  |
-| Check VS Code remote | `vscode-ssh-check <user>@<device>.<tailnet>.ts.net`                            | macOS; Remote-SSH end to end, in a separate VS Code window                        |
-| Set up server | `sh -c "$(curl -fsLS https://get.chezmoi.io/lb)" -- init --apply <github-user>` | Run as the server's user; pulls `main` from GitHub                                |
+| Action       | Command                     | Notes                                                                                                        |
+| ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Format check | `shfmt -ln bash -d <files>` | Setup scripts (render `.tmpl` for both OSes first), `dot_bashrc`, `dot_bash_profile`; exits 0 when formatted |
+| Preview      | `~/.local/bin/chezmoi diff` | Includes scripts that would run                                                                              |
 
 ## Judgment Boundaries
 **NEVER**
