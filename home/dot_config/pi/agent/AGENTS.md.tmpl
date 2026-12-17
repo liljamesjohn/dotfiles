@@ -10,9 +10,8 @@
 {{- end }}
 - Shell: bash 5+, environment from `~/.bashrc`
 - On PATH: git, gh, rg, fd, jq, yq, shellcheck, shfmt, rex, mise, pnpm, node, go
-- Node.js: mise's shims pick the version per directory from `.node-version`, `.nvmrc` or `package.json` `devEngines.runtime` (default 26). Don't use `mise activate`, nvm or corepack.
-- pnpm 12: projects pin it with `packageManager`, and pnpm switches to that version itself. Dependency build scripts stay blocked until listed under `allowBuilds` in `pnpm-workspace.yaml`; ask before adding one. Versions published less than 7 days ago are not installed; if a range has none older, pnpm fails with a clear error instead of picking a newer one.
-- Git: no editor ever opens, so give messages with `-m` or `-F`. `git pull` only fast-forwards. Never skip hooks (`--no-verify`); if a hook fails, fix the cause or ask. Ask before changing any Git config.
+- Node: pin per project with `.node-version`; no `mise use`, `mise activate`, nvm or corepack
+- pnpm: ask before approving dependency build scripts (`allowBuilds`, `pnpm approve-builds`)
 
 ## Interactive programs (Rex)
 Use Rex for programs that need a terminal (REPLs, debuggers, TUIs, `git rebase -i`); the `rex` skill has the details. Name every session you create `agent-<name>`, so the owner can tell yours from theirs in Rex's sidebar, where they can watch it; never touch sessions without that prefix unless asked.
