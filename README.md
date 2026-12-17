@@ -10,7 +10,7 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `.gitignore`: keeps macOS's `.DS_Store` files out of the repo
 - `home/.chezmoi.toml.tmpl`: saves the source directory in chezmoi's config, so a clone outside chezmoi's default location keeps working
 - `home/.chezmoiscripts/run_onchange_before_10-install-bash.sh`: installs Homebrew (if missing) and `bash`, then sets it as the login shell
-- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise, pnpm and Neovim), plus GNU tools, curl-impersonate, the JetBrains Mono font (for Rex) and the Ghostty, [Hex](https://anoma.ly/hex/), Rex, Tailscale and VS Code apps (casks) on macOS
+- `home/.chezmoidata/packages.yaml`: Homebrew formulae for both OSes (including mise and pnpm), plus GNU tools, curl-impersonate, the JetBrains Mono font (for Rex) and the Ghostty, [Hex](https://anoma.ly/hex/), Rex, Tailscale and VS Code apps (casks) on macOS
 - `home/.chezmoiscripts/run_onchange_after_20-install-packages.sh.tmpl`: installs that list with `brew bundle`; reruns when the list changes
 - `home/.chezmoiscripts/run_onchange_after_40-macos-defaults.sh.tmpl`: macOS preferences (Finder, Dock, keyboard, trackpad, dark mode, screenshots, and more) and the `~/Developer` and `~/Pictures/Screenshots` folders; reruns when it changes
 - `home/dot_config/mise/config.toml`: global [mise](https://mise.jdx.dev/) tools (Node.js 26 LTS, Go 1.27, and the latest [pi](https://github.com/earendil-works/pi) running on Node 26); projects' `.node-version`, `.nvmrc` and `devEngines.runtime` override it
@@ -30,7 +30,6 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `home/Library/Application Support/hex/symlink_settings.json` and `home/dot_config/hex/.keep`: macOS only: Hex's settings file lives at `~/.config/hex/settings.json` (beside `hex.config.ts`, Hex's own transforms), linked from `~/Library/Application Support/hex`; Hex writes through the link and keeps it. The file isn't in the repo: Hex rewrites it whole, so the settings come from `hex.yaml`
 - `home/.chezmoiexternal.toml.tmpl`: macOS only: downloads Hex's agent skill ([anoma.ly/hex/skill.md](https://anoma.ly/hex/skill.md)) into `~/.agents/skills/hex` for pi, again when it's a week old
 - `home/.chezmoiignore`: skips Mac-only files (Ghostty, `~/Library`) on Linux
-- `home/dot_config/nvim/init.lua`: Neovim config for both OSes: a few options on top of Neovim's defaults, no plugins; `nvim` is `EDITOR` and `VISUAL`
 - `home/dot_config/starship.toml`: a minimal [Starship](https://starship.rs/) prompt that needs no special font
 - `home/dot_config/pi/agent/modify_settings.json`: manages selected pi settings (see [pi](#pi)), keeping all other keys. pi's agent directory is `~/.config/pi/agent` (set by `PI_CODING_AGENT_DIR` in `~/.bashrc`), so start pi from a shell
 - `home/.chezmoidata/github.yaml`: your GitHub user name, name and email; change them after you fork this repo

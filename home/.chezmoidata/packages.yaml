@@ -9,7 +9,6 @@ packages:
     - git
     - jq
     - mise
-    - neovim
     - pnpm
     - ripgrep
     - shellcheck

@@ -15,8 +15,8 @@ export XDG_CACHE_HOME="$HOME/.cache"
 
 # Editor for programs that open one (pi's Ctrl+G, crontab -e, git for you; agents get
 # GIT_EDITOR=true from pi's settings instead).
-export EDITOR=nvim
-export VISUAL=nvim
+export EDITOR=vim
+export VISUAL=vim
 
 # less: case-insensitive search, colours, quit when the output fits one screen, search as
 # you type. Setting LESS replaces git's default (FRX), hence R and F here.
