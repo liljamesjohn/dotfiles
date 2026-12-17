@@ -18,7 +18,7 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `home/dot_config/pnpm/config.yaml`: global pnpm settings (7-day minimum release age, `trustPolicy: no-downgrade`, no pnpm `node` shims or update notices)
 - `home/dot_bash_profile`: login shells just load `~/.bashrc`
 - `home/dot_bashrc`: an environment section (standard XDG folders; `EDITOR`, `VISUAL`, `LESS`, `DO_NOT_TRACK`; `PNPM_HOME`; PATH with mise shims, pnpm globals, and GNU tools first on macOS) read by every shell, including pi's agent commands; then interactive settings (history, completion, fzf, Starship)
-- `home/dot_config/pi/agent/AGENTS.md.tmpl`: pi's global instructions: the environment and tools (with a macOS or Ubuntu section), how agents use Rex for interactive programs, and web research
+- `home/dot_config/pi/agent/AGENTS.md.tmpl`: pi's global instructions: the environment and tools (with a macOS or Ubuntu section), web research and delegation to subagents
 - `home/dot_config/pi/agent/web-search.json.tmpl`: pi-web-access settings: keyless providers only (search: Exa MCP, Parallel MCP, Keenable, DuckDuckGo, enforced by `webSearch.allowedProviders`; fetch: HTTP, Parallel MCP, Jina Reader), with curl-impersonate fetches on macOS
 - `home/dot_config/rex/init.lua`: Rex config, read by the Rex server on each machine: a rule that resumes pi after the server restarts, and the "Apply Dotfiles Settings" palette action that gives Rex for Mac your Ghostty look ([Rex](#rex))
 - `home/dot_config/rex/themes/catppuccin-mocha-dotfiles`: Catppuccin Mocha with Ghostty's darker background, a Ghostty theme file that the action imports (macOS only)
@@ -158,7 +158,7 @@ Once per Mac, in Rex (`Cmd+,` opens Settings):
 - Terminal type: local Rex terminals use Rex's `xterm-rex` (`~/.terminfo`, from `rex terminfo setup`). Rex's ssh guard, included first in `~/.ssh/config`, sends `xterm-256color` instead to hosts without that entry, as Ghostty's `ssh-env` does; Rex's own connections to a Rex server don't use it.
 
 - Config: `~/.config/rex/init.lua`, read by each machine's own server. The apply runs `rex config check` and `rex config reload`; by hand, run both after an edit.
-- pi resumes in its pane after a server restart through the rule in `init.lua` (needed because `~/.bashrc` moves pi's folders). Agents get Rex's skill (`~/.agents/skills/rex`), and pi's global instructions have them run interactive programs in Rex sessions named `agent-<name>`, which show in your sidebar so you can watch them; agents close them before they finish, unless you asked to watch or take over one.
+- pi resumes in its pane after a server restart through the rule in `init.lua` (needed because `~/.bashrc` moves pi's folders). Agents get Rex's skill (`~/.agents/skills/rex`) for programs that need a terminal.
 - Update: the Mac app updates itself; on Ubuntu, apt upgrades the `rex` package. A running personal server keeps its version until `rex server stop` (which ends its sessions).
 
 Check on the server, then from the Mac:
