@@ -15,5 +15,5 @@
 
 ## Web research
 - web_search: keyless only; never add provider API keys
-- For community research (Reddit, forums), search with `provider: "keenable,parallel-mcp"` and `domainFilter: ["reddit.com"]`; Exa returns no Reddit results.
+- Reddit: web_search `provider: "keenable,parallel-mcp"`, `domainFilter: ["reddit.com"]`
 - Read a Reddit thread with `fetch_content` on its URL; Parallel MCP reads threads, comments included. Don't use Jina Reader or `.json` URLs; Reddit blocks them.
