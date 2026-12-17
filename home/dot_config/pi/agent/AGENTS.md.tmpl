@@ -3,7 +3,6 @@
 ## Environment
 {{- if eq .chezmoi.os "darwin" }}
 - Use GNU syntax (`sed -i`, `date -d`, `stat -c`) without BSD fallbacks.
-- GitHub: commit, push, open pull requests and use `gh` freely; nothing asks for approval. Commits and tags are signed automatically with this Mac's Secure Enclave key, so `git tag` needs `-m`. Never turn signing off (`--no-gpg-sign`, `-c commit.gpgSign=false`), change Git, SSH or `gh` authentication settings, or print credentials (`gh auth token`). If authentication fails, stop and report it; don't work around it.
 {{- else }}
 - This machine is a temporary Ubuntu server, reached over Tailscale SSH and deleted often. Anything not pushed or copied off is lost with it.
 - Install tools with Homebrew (`/home/linuxbrew/.linuxbrew`), not apt, unless asked.
