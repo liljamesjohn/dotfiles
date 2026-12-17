@@ -18,7 +18,7 @@ Current scope: the latest `bash` from [Homebrew](https://brew.sh/) as the login 
 - `home/dot_config/pnpm/config.yaml`: global pnpm settings (7-day minimum release age, `trustPolicy: no-downgrade`, no pnpm `node` shims or update notices)
 - `home/dot_bash_profile`: login shells just load `~/.bashrc`
 - `home/dot_bashrc`: an environment section (standard XDG folders; `EDITOR`, `VISUAL`, `LESS`, `DO_NOT_TRACK`; `PNPM_HOME`; PATH with mise shims, pnpm globals, and GNU tools first on macOS) read by every shell, including pi's agent commands; then interactive settings (history, completion, fzf, Starship)
-- `home/dot_config/pi/agent/AGENTS.md.tmpl`: pi's global instructions: the environment and tools (with a macOS or Ubuntu section), web research and delegation to subagents
+- `home/dot_config/pi/agent/AGENTS.md.tmpl`: pi's global instructions: the environment and tools (with a macOS or Ubuntu section) and web research
 - `home/dot_config/pi/agent/web-search.json.tmpl`: pi-web-access settings: keyless providers only (search: Exa MCP, Parallel MCP, Keenable, DuckDuckGo, enforced by `webSearch.allowedProviders`; fetch: HTTP, Parallel MCP, Jina Reader), with curl-impersonate fetches on macOS
 - `home/dot_config/rex/init.lua`: Rex config, read by the Rex server on each machine: a rule that resumes pi after the server restarts, and the "Apply Dotfiles Settings" palette action that gives Rex for Mac your Ghostty look ([Rex](#rex))
 - `home/dot_config/rex/themes/catppuccin-mocha-dotfiles`: Catppuccin Mocha with Ghostty's darker background, a Ghostty theme file that the action imports (macOS only)

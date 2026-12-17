@@ -16,7 +16,6 @@
   - defaultTools: add codemode to the default tools, so the model can run tool calls
     in parallel and filter large output before it reaches the context
   - packages: exact versions, so every machine runs the same package code; bump them here.
-    pi-subagents (https://github.com/nicobailon/pi-subagents): delegation to child agents
   - cacheWarming: "idle" (pi's default): keep prompt caches warm during runs and for up
     to 30 minutes between them
 
@@ -39,7 +38,7 @@
 {{- $s = setValueAtPath "selfUpdateCommand" (list "mise" "upgrade" "npm:@earendil-works/pi-coding-agent") $s -}}
 {{- $s = setValueAtPath "npmCommand" (list "mise" "exec" "node@26" "--" "npm") $s -}}
 {{- $s = setValueAtPath "defaultTools" (list "+codemode") $s -}}
-{{- $s = setValueAtPath "packages" (list "npm:pi-claude-pro@1.4.7" "npm:pi-web-access@0.48.0" "npm:pi-subagents@0.90.0") $s -}}
+{{- $s = setValueAtPath "packages" (list "npm:pi-claude-pro@1.4.7" "npm:pi-web-access@0.48.0") $s -}}
 {{- $s = setValueAtPath "cacheWarming" "idle" $s -}}
 
 {{- /* Applied once */ -}}
