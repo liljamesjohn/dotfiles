@@ -14,6 +14,6 @@
 - pnpm: ask before approving dependency build scripts (`allowBuilds`, `pnpm approve-builds`)
 
 ## Web research
-- `web_search` uses keyless providers only: Exa, Parallel MCP, Keenable and DuckDuckGo.
+- web_search: keyless only; never add provider API keys
 - For community research (Reddit, forums), search with `provider: "keenable,parallel-mcp"` and `domainFilter: ["reddit.com"]`; Exa returns no Reddit results.
 - Read a Reddit thread with `fetch_content` on its URL; Parallel MCP reads threads, comments included. Don't use Jina Reader or `.json` URLs; Reddit blocks them.
