@@ -8,7 +8,7 @@
 - Install tools with Homebrew (`/home/linuxbrew/.linuxbrew`), not apt, unless asked.
 - No GitHub or other credentials exist here unless set up in this session; commit locally and leave pushing to the owner.
 {{- end }}
-- Shell commands run in non-interactive bash 5 with the environment from `~/.bashrc`; aliases are not available.
+- Shell: bash 5+, environment from `~/.bashrc`
 - On PATH: git, gh, rg, fd, jq, yq, shellcheck, shfmt, rex, mise, pnpm, and node and go through mise.
 - Node.js: mise's shims pick the version per directory from `.node-version`, `.nvmrc` or `package.json` `devEngines.runtime` (default 26). Don't use `mise activate`, nvm or corepack.
 - pnpm 12: projects pin it with `packageManager`, and pnpm switches to that version itself. Dependency build scripts stay blocked until listed under `allowBuilds` in `pnpm-workspace.yaml`; ask before adding one. Versions published less than 7 days ago are not installed; if a range has none older, pnpm fails with a clear error instead of picking a newer one.
