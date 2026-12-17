@@ -9,7 +9,7 @@
 - No GitHub or other credentials exist here unless set up in this session; commit locally and leave pushing to the owner.
 {{- end }}
 - Shell: bash 5+, environment from `~/.bashrc`
-- On PATH: git, gh, rg, fd, jq, yq, shellcheck, shfmt, rex, mise, pnpm, and node and go through mise.
+- On PATH: git, gh, rg, fd, jq, yq, shellcheck, shfmt, rex, mise, pnpm, node, go
 - Node.js: mise's shims pick the version per directory from `.node-version`, `.nvmrc` or `package.json` `devEngines.runtime` (default 26). Don't use `mise activate`, nvm or corepack.
 - pnpm 12: projects pin it with `packageManager`, and pnpm switches to that version itself. Dependency build scripts stay blocked until listed under `allowBuilds` in `pnpm-workspace.yaml`; ask before adding one. Versions published less than 7 days ago are not installed; if a range has none older, pnpm fails with a clear error instead of picking a newer one.
 - Git: no editor ever opens, so give messages with `-m` or `-F`. `git pull` only fast-forwards. Never skip hooks (`--no-verify`); if a hook fails, fix the cause or ask. Ask before changing any Git config.
